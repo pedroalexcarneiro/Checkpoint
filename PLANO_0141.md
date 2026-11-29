@@ -38,3 +38,7 @@ Validação: testes direcionados e capturas Qt em 1000×700, 1280×800 e 1920×1
 Após corrigir a vida útil dos widgets de teste e a leitura do índice no fechamento, o comando integral original aprovou **922 testes Linux em 129,95 s**, zero falhas/erros/skips. A execução Windows de revisão é 46316853214, sem etapa de publicação. ZIP e verificação final ainda dependem de seu resultado. O executável de teste deve corresponder ao código b098052; alterações documentais posteriores não alteram a versão publicada.
 
 A primeira execução Windows aprovou 922 casos e o ZIP extraído; o coletor adicional de capturas falhou por usar a letra de unidade no argumento da plataforma Qt. Corrigido o carregamento relativo de screen.json e antecipada a preservação do artefato já verificado. Nenhum módulo do aplicativo foi alterado nessa correção auxiliar.
+
+## Campo público de referência — correção confirmada antes da entrega
+
+A consulta real Persona 5 Royal BR retornava 5990 centavos, mas o parser ignorava `label-base-price`. Reconhecido o campo, foram confirmados 24990 centavos de referência e 76% na mesma oferta Nuuvem. O GG.deals identifica base Steam recomendada; o tooltip preserva essa informação. Revisão 2 das cotações invalida uma vez o cache antigo de sucesso. O pacote de dcb1a6f não será entregue sem esta correção. Nova rodada focada aprovada em 66 testes; suíte completa e build da candidata atualizada seguem antes do envio.

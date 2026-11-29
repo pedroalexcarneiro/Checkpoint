@@ -268,7 +268,9 @@ class HomeOfferRow(QWidget):
         if quote.get('original') and quote.get('discount'):
             reduction=QHBoxLayout();reduction.setContentsMargins(0,0,0,0);reduction.setSpacing(6)
             original=text(money(quote['original']),'caption');original.setObjectName('homeOfferOriginal');original.setWordWrap(False)
-            font=original.font();font.setStrikeOut(True);original.setFont(font);reduction.addWidget(original)
+            font=original.font();font.setStrikeOut(True);original.setFont(font)
+            from .price_view import original_price_hint
+            original.setToolTip(original_price_hint(offer));reduction.addWidget(original)
             discount=text('-'+str(quote['discount'])+'%','priceDiscount');discount.setObjectName('homeOfferDiscount');discount.setWordWrap(False)
             discount.setStyleSheet('color: '+window.theme.colors['accent']+'; font-weight: 600;')
             reduction.addWidget(discount);prices.addLayout(reduction)

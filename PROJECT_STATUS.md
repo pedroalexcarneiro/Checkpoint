@@ -14,6 +14,12 @@ há preferência salva. Filtro de plataformas só aparece quando há alternativa
 presentes; consulta de preços ainda restrita a PC. Seletor de coleções com
 busca e ações separadas, editor com capas e filtro de jogos.
 
+Uma conferência pública real identificou ainda o campo label-base-price do
+GG.deals. Ele agora é lido da própria oferta: Persona 5 Royal confirmou
+R$ 249,90 de referência / R$ 59,90 atual / −76%. A base recomendada Steam fica
+no tooltip. Revisão 2 atualiza uma vez o cache antigo. A candidata atualizada
+passa por nova suíte e build; o artefato anterior de dcb1a6f não é a entrega final.
+
 O dono pediu **não lançar**: gerar/enviar apenas o ZIP de teste primeiro.
 Uma branch de revisão e o workflow Windows UI validation preparam o artefato;
 o publicador de releases e as tags permanecem preservados. Linux integral: **922 testes aprovados em 129,95 s**, sem falhas/erros/skips,

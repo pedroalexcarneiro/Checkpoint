@@ -65,3 +65,48 @@ def test_old_api_discount_refresh_does_not_retry_failed_requests_forever(library
     assert needs_update(library,identity)
     library.set_setting(f'prices.ggdeals.{identity}',{**quote,'state':'unavailable'})
     assert not needs_update(library,identity)
+
+
+def test_public_price_reference_uses_current_ggdeals_markup():
+    from pathlib import Path
+    from checkpoint.integrations.ggdeals import parse_prices
+    value=parse_prices((Path(__file__).parent/'fixtures'/'ggdeals-persona-offer.html').read_text(encoding='utf-8'))
+    offer=value['offers'][0]
+    assert (offer['cents'],offer['original'],offer['discount'])==(5990,24990,76)
+    assert offer['original_basis']=='steam_recommended'
+
+
+def test_real_reference_survives_api_enrichment_and_renders_beside_current(library,app):
+    from pathlib import Path
+    from PySide6.QtWidgets import QLabel
+    from checkpoint.integrations.ggdeals import GgDealsProvider
+    from checkpoint.prices import refresh_prices,selected_quote
+    from checkpoint.price_view import price_summary
+    identity=library.save_game({'title':'Persona 5 Royal','platform':'PC'})
+    with library.sql:library.sql.execute("INSERT INTO external_identifiers VALUES(?,'steam','1687950')",(identity,))
+    class Api:
+        def prices(self,*args,**kwargs):
+            return {'provider':'api','currency':'BRL','current':5990,'retail':5990,'historical':3770,'url':'https://gg.deals/br/steam/app/1687950/'}
+    html=(Path(__file__).parent/'fixtures'/'ggdeals-persona-offer.html').read_text(encoding='utf-8')
+    provider=OfferDetailsProvider(Api(),GgDealsProvider(fetch=lambda url:html))
+    refresh_prices(library,identity,provider)
+    value=selected_quote(library,identity)
+    assert (value['current'],value['original'],value['discount'],value['historical'])==(5990,24990,76,3770)
+    frame=price_summary(library,library.get(identity));frame.resize(220,132);frame.show();app.processEvents()
+    original=frame.findChild(QLabel,'priceOriginal');current=frame.findChild(QLabel,'priceValue')
+    assert original.text()=='R$ 249,90' and original.font().strikeOut()
+    assert current.text()=='R$ 59,90' and original.geometry().center().y()==current.geometry().center().y()
+    assert frame.findChild(QLabel,'priceDiscount').text()=='-76%'
+    assert 'Steam' in original.toolTip()
+    assert any(label.text()=='Menor histórico: R$ 37,70' for label in frame.findChildren(QLabel))
+    frame.close()
+
+
+def test_parser_revision_rechecks_old_successful_api_cache_once(library):
+    from checkpoint.prices import needs_update
+    from checkpoint.library import now
+    identity=library.save_game({'title':'Persona 5 Royal'})
+    for provider in ('api',None):
+        value={'provider':provider,'state':'ready','details_enabled':True,'attempted_at':now(),'currency':'BRL','retail':5990}
+        library.set_setting(f'prices.ggdeals.{identity}',value);assert needs_update(library,identity)
+        library.set_setting(f'prices.ggdeals.{identity}',{**value,'details_revision':2});assert not needs_update(library,identity)

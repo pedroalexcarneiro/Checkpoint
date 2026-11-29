@@ -79,10 +79,12 @@ def parse_prices(content):
             if row_slug and row_slug!=slug:
                 excluded.append((kind,price));continue
             drm=next((n.text().replace('DRM:','').strip() for n in row.find(lambda n:n.has('tag-drm'))),'')
-            original=next((cents(n.text()) for n in row.find(lambda n:n.has('price-old') or n.has('base-price')) if cents(n.text()) is not None),None)
+            original=next((cents(n.text()) for n in row.find(lambda n:n.has('price-old') or n.has('base-price') or n.has('label-base-price')) if cents(n.text()) is not None),None)
             if original is not None and original<=price:original=None
             discount=round((original-price)*100/original) if original else None
-            offer={'shop':row.attrs['data-shop-name'],'cents':price,'original':original,'discount':discount,'url':link,'kind':kind,'drm':drm}
+            hint=next(((n.attrs.get('title') or '').casefold() for n in row.find(lambda n:n.has('label-discount'))),'')
+            basis='steam_recommended' if 'steam' in hint and 'recommended price' in hint else 'store'
+            offer={'original_basis':basis,'shop':row.attrs['data-shop-name'],'cents':price,'original':original,'discount':discount,'url':link,'kind':kind,'drm':drm}
             if row_slug:offer['game_slug']=row_slug
             offers.append(offer)
     offers.sort(key=lambda row:row['cents'])

@@ -48,7 +48,7 @@ class OfferDetailsProvider:
             try:link=urlsplit(offer.get('url',''))
             except (ValueError,TypeError):continue
             if link.scheme!='https' or link.netloc!='gg.deals' or not link.path.startswith('/br/redirect/'):continue
-            matched.append({key:offer[key] for key in ('shop','cents','original','url','kind','drm','game_slug') if key in offer})
+            matched.append({key:offer[key] for key in ('shop','cents','original','url','kind','drm','game_slug','original_basis') if key in offer})
         if matched:
             result['offers']=matched;result['details_state']='verified'
         elif any(type(base.get(kind)) is int and base.get(kind)!=details.get(kind) for kind in ('retail','keyshop')):

@@ -70,7 +70,7 @@ def selected_quote(library,game_id):
 def needs_update(library,game_id):
     value=snapshot(library,game_id)
     if value.get('config_version',0)!=library.setting('prices.config_version',0):return True
-    if library.setting('prices.offer_details',True) and value.get('provider')=='api' and value.get('state')=='ready' and not value.get('details_enabled'):return True
+    if library.setting('prices.offer_details',True) and value.get('state')=='ready' and (value.get('details_revision')!=2 or (value.get('provider')=='api' and not value.get('details_enabled'))):return True
     try:return (datetime.now(timezone.utc)-datetime.fromisoformat(value['attempted_at'])).total_seconds()>=3600
     except (KeyError,ValueError,TypeError):return True
 
@@ -121,6 +121,7 @@ def refresh_prices(library,game_id,provider=None):
         if result.get('currency')!='BRL' or type(current) is not int or current<=0:
             raise IntegrationError('Nenhuma oferta em reais disponível. Último preço salvo preservado.')
         result['lowest']=result['current']=current
+        result['details_revision']=2
         result['offer_context']={'platform':game['platform'],'steam':identity[0]}
         result.update({'config_version':config_version,'checked_at':now(),'attempted_at':now(),'state':'ready' if current is not None else 'unavailable'})
         library.set_setting(f'prices.ggdeals.{game_id}',result)

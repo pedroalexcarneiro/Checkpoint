@@ -35,6 +35,12 @@ def display_snapshot(library,game):
     return selected_quote(library,game['id'])
 
 
+def original_price_hint(offer):
+    return ('Preço de referência recomendado pela Steam, informado pelo GG.deals para esta oferta.'
+            if offer.get('original_basis')=='steam_recommended'
+            else 'Preço regular informado para esta oferta.')
+
+
 class PriceAmount(QLabel):
     def __init__(self,value):
         super().__init__(value);self.setObjectName('priceValue');self.setFixedHeight(32)
@@ -56,7 +62,7 @@ def price_summary(library,game):
     discounted=usable and value.get('original') and value.get('discount')
     if discounted:
         original=text(money(value['original']),'caption');font=original.font();font.setStrikeOut(True);original.setFont(font)
-        original.setObjectName('priceOriginal');prices.addWidget(original)
+        original.setObjectName('priceOriginal');original.setToolTip(original_price_hint(value.get('selected_offer',{})));prices.addWidget(original)
     amount=PriceAmount(money(current) if usable else '-');prices.addWidget(amount,1)
     row.addLayout(prices)
     if not usable:row.addWidget(text(value.get('message') or ('Preços ainda não consultados.' if has_steam_id(library,game) else 'Sem ID da Steam para consultar ofertas.'),'caption'))
