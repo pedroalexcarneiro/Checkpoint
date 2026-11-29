@@ -27,7 +27,7 @@ A referência final de Início/perfil está preservada em [checkpoint-perfil-apr
 
 ### Problemas funcionais relatados e tratamento
 
-1. **Memórias movidas.** O dono moveu fotos antigas para as pastas dos jogos e passou a ver cartões sem imagem. O índice agora procura uma referência antiga ausente com o mesmo nome de arquivo, mesmo jogo e mesmo tipo, somente dentro da pasta explicitamente associada ao jogo. Correspondência única atualiza o caminho conservando ID, legenda e data. Casos ambíguos não substituem registros existentes. A varredura de arquivos ausentes ocorre fora da GUI. A base e as mídias pessoais do dono não foram abertas nesta nuvem; arquivos renomeados ou pastas sem associação explícita continuam exigindo identificação.
+1. **Memórias movidas.** O dono moveu fotos antigas para as pastas dos jogos e passou a ver cartões sem imagem. O índice agora procura uma referência antiga ausente com o mesmo nome de arquivo, mesmo jogo e mesmo tipo, somente dentro da pasta explicitamente associada ao jogo. Correspondência única atualiza o caminho conservando ID, legenda e data. Casos ambíguos não substituem registros existentes. A varredura de arquivos ausentes ocorre fora da GUI. O banco pessoal e o diretório original de capturas do dono não foram abertos nesta nuvem; os anexos enviados na conversa foram inspecionados como evidência, sem usá-los como base de teste; arquivos renomeados ou pastas sem associação explícita continuam exigindo identificação.
 2. **Miniaturas de vídeo.** Upload de vídeo antes ficava no ícone genérico. O novo serviço usa QMediaPlayer/QVideoSink para decodificar um quadro em aproximadamente 30% do vídeo, sem som, com fila, timeout e cache por caminho/tamanho/data. A imagem segue para o cache assíncrono de arte. É uma miniatura estável de um quadro real, não uma imagem inventada. Um teste gerou e decodificou um MP4 sintético, confirmou a cor e preservou os bytes do original. Codecs e empacotamento Windows ainda precisam de validação própria.
 3. **Voltar da ficha.** Uma ficha aberta pelo Início voltava sempre à Biblioteca. Agora a navegação guarda a origem, mantém-na durante atualização da mesma ficha e retorna a Início/Biblioteca/Desejos/Memórias/Estatísticas conforme a abertura. O botão e a seleção da lateral acompanham a origem.
 4. **Downloads.** O dono rejeitou excesso de informações e ter de chegar ao fim de centenas de transferências para configurar pastas. Pastas ficam acima do histórico. Cards principais mostram nome, estado e progresso ativo; fases técnicas, arquivo e mensagem completa ficam em Detalhes. Downloads concluídos não conservam uma barra cheia ocupando espaço. Causa de falha permanece visível. Ações de abrir pasta, cancelar e consultar novamente continuam funcionais.
@@ -161,3 +161,39 @@ A pré-release foi publicada em 21/11/2026 às 20h42 de Brasília e conferida no
 ## Preparação posterior do desconto real
 
 A execução de revisão 46317983340, código dcb1a6f, concluiu com sucesso depois da correção do caminho do coletor Windows. Antes de enviar esse pacote, a consulta pública real identificou o campo de referência ainda ausente. A candidata foi atualizada para incluir **label-base-price**, tooltip da base Steam e revisão de cache. O pacote anterior não é a entrega final ao dono; conferir a execução e o commit mais recentes registrados em PROJECT_STATUS.md. Nenhuma dessas revisões criou release ou tag.
+
+## Candidata final após a correção pública de preços
+
+Código: `c1be3dc04c60d2b49e106b7d6b45a5e57afde423`. A suíte integral Linux aprovou **925 testes em 135,17 s**, zero falhas/erros/skips. A compilação Windows correspondente é [46319192948](https://github.com/pedroalexcarneiro/Checkpoint/actions/runs/46319192948). Ela deve substituir os artefatos anteriores de 0.1.41 no envio ao dono, pois contém a leitura real de label-base-price e a renovação das cotações antigas.
+
+Continuam proibidos lançamento de release, criação de tag ou atualização da release 0.1.40 nesta etapa. Depois do teste do dono, ajustes no código devem usar outra versão se precisarem ser identificados como atualização distinta; não reaproveitar silenciosamente um ZIP já entregue com conteúdo diferente.
+
+
+## Entrega final de teste conferida — 29/11/2026
+
+A execução Windows **46319192948** concluiu com sucesso para o código
+`c1be3dc04c60d2b49e106b7d6b45a5e57afde423`: **925 testes**, zero falhas,
+erros ou skips, além dos smokes da fonte e do executável extraído, seis páginas,
+SQLite, cadastro, auxiliar, atualizador e abertura/fechamento nativo.
+A suíte integral Linux aprovou os mesmos 925 casos em 135,17 s.
+
+Pacote entregue: `Checkpoint-0.1.41-teste-windows-x64.zip`, **95.186.284 bytes**.
+SHA-256: `a8efef85d65ed855d8604e4b0f3340a09534f5814d86ce9a4c4fa785133c988a`.
+CRC do ZIP aprovado; executável Windows x64 e QtMultimedia presentes.
+O artefato de origem é 15332509165 da execução acima. Capturas Windows com
+massa sintética estão em `evidence/ui-0.1.41/`; não são dados pessoais do dono.
+
+Após duas respostas HTTP 500 do primeiro provedor temporário, somente o ZIP
+foi enviado ao Filebin, com expiração em 06/12/2026. O arquivo foi baixado
+novamente pelo fluxo normal de confirmação e seu tamanho e SHA-256 conferem.
+O recipiente foi bloqueado para escrita. O endereço temporário é enviado no
+chat, sem incorporá-lo ao repositório. A página pede **Proceed to download**.
+Extrair em pasta nova e abrir `Checkpoint.exe`.
+
+**Nenhuma release ou tag foi criada, e main não foi atualizada.** A versão
+publicada continua 0.1.40. Esta entrega aguarda avaliação do dono antes de
+qualquer lançamento. O commit documental posterior apenas registra a validação;
+o binário corresponde ao código c1be3dc indicado acima.
+Integrações autenticadas pessoais, jogos reais, monitores/DPIs e consentimento
+UAC permanecem fora da comprovação automatizada. Não confundir esta entrega
+concluída com aprovação de publicação.

@@ -1,5 +1,36 @@
 # Continuidade do Checkpoint
 
+
+## Entrega final de teste conferida — 29/11/2026
+
+A execução Windows **46319192948** concluiu com sucesso para o código
+`c1be3dc04c60d2b49e106b7d6b45a5e57afde423`: **925 testes**, zero falhas,
+erros ou skips, além dos smokes da fonte e do executável extraído, seis páginas,
+SQLite, cadastro, auxiliar, atualizador e abertura/fechamento nativo.
+A suíte integral Linux aprovou os mesmos 925 casos em 135,17 s.
+
+Pacote entregue: `Checkpoint-0.1.41-teste-windows-x64.zip`, **95.186.284 bytes**.
+SHA-256: `a8efef85d65ed855d8604e4b0f3340a09534f5814d86ce9a4c4fa785133c988a`.
+CRC do ZIP aprovado; executável Windows x64 e QtMultimedia presentes.
+O artefato de origem é 15332509165 da execução acima. Capturas Windows com
+massa sintética estão em `evidence/ui-0.1.41/`; não são dados pessoais do dono.
+
+Após duas respostas HTTP 500 do primeiro provedor temporário, somente o ZIP
+foi enviado ao Filebin, com expiração em 06/12/2026. O arquivo foi baixado
+novamente pelo fluxo normal de confirmação e seu tamanho e SHA-256 conferem.
+O recipiente foi bloqueado para escrita. O endereço temporário é enviado no
+chat, sem incorporá-lo ao repositório. A página pede **Proceed to download**.
+Extrair em pasta nova e abrir `Checkpoint.exe`.
+
+**Nenhuma release ou tag foi criada, e main não foi atualizada.** A versão
+publicada continua 0.1.40. Esta entrega aguarda avaliação do dono antes de
+qualquer lançamento. O commit documental posterior apenas registra a validação;
+o binário corresponde ao código c1be3dc indicado acima.
+Integrações autenticadas pessoais, jogos reais, monitores/DPIs e consentimento
+UAC permanecem fora da comprovação automatizada. Não confundir esta entrega
+concluída com aprovação de publicação.
+
+
 ## 0.1.41 candidata de teste — 29/11/2026
 
 Branch `feat/0141-feed-perfil-memorias`, base publicada 0.1.40. Início em
