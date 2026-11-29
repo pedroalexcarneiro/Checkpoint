@@ -16,8 +16,11 @@ busca e ações separadas, editor com capas e filtro de jogos.
 
 O dono pediu **não lançar**: gerar/enviar apenas o ZIP de teste primeiro.
 Uma branch de revisão e o workflow Windows UI validation preparam o artefato;
-o publicador de releases e as tags permanecem preservados. Validações finais
-Linux/Windows e integridade do ZIP serão registradas aqui após conclusão.
+o publicador de releases e as tags permanecem preservados. Linux integral: **922 testes aprovados em 129,95 s**, sem falhas/erros/skips,
+no código b098052. A primeira execução Windows
+46316853214 aprovou os 922 testes e o executável extraído, mas falhou no coletor
+adicional de capturas. O caminho da configuração Qt foi corrigido; a nova
+execução e o hash final do ZIP serão registrados após conclusão.
 Histórico, referências aprovadas e preferências: [relatório completo](RELATORIO_CONTINUIDADE_CHECKPOINT.md)
 e [plano 0.1.41](PLANO_0141.md). A suíte Qt passou a isolar cada módulo em
 processo próprio após falhas nativas na sessão longa; nenhum caso é removido.

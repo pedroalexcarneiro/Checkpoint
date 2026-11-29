@@ -68,6 +68,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Capturas Windows falharam.' }
           python scripts/package_ui_review.py work/ui-review release-assets
           if ($LASTEXITCODE -ne 0) { throw 'Empacotamento visual falhou.' }
+      - name: Preserve review artifacts without publishing a release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: checkpoint-windows-ui-review
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 14
       - name: Render 0.1.41 interface with isolated fixtures
         shell: pwsh
         run: |
@@ -78,13 +85,6 @@ jobs:
         with:
           name: checkpoint-windows-0141-captures
           path: work/ui-review-0141/*.png
-          if-no-files-found: error
-          retention-days: 14
-      - name: Preserve review artifacts without publishing a release
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: checkpoint-windows-ui-review
-          path: release-assets/*
           if-no-files-found: error
           retention-days: 14
       - name: Preserve test report

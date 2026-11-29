@@ -109,3 +109,12 @@ QT_QPA_PLATFORM=offscreen CHECKPOINT_TEST_ROOT=/tmp PYTHONDONTWRITEBYTECODE=1 .v
 ```
 
 Gera 72 capturas e manifesto com dados controlados, sem consultas externas. Copiar somente PNGs e manifesto para evidence; o banco e o cache são temporários. Consulte RELATORIO_0132_VISUAL.md para resultados e limites.
+
+
+## Candidata 0.1.41: ciclo de vida Qt e revisão sem release
+
+O comando integral permanece `python -X faulthandler -m pytest tests -q -p no:cacheprovider`, com Qt offscreen e CHECKPOINT_TEST_ROOT novo. A revisão b098052 passou em 922 casos Linux. A fixture de limpeza destrói os widgets com QApplication ainda vivo e verifica leitores/raster antes do descarte; não remove casos nem ignora erros nativos. Sem essa limpeza, havia falha nativa durante a coleta final do processo.
+
+O executor `scripts/run_windows_tests.py` também executa todos os módulos em processos Qt separados e reúne `.ci-results/pytest.xml`. Um erro de processo continua bloqueando a aprovação mesmo se todas as asserções constarem como aprovadas no XML. `--platform-label Linux` identifica corretamente uma execução desse modo em Linux; `--batch-size` é opcional, padrão um arquivo.
+
+Para esta rodada, somente o workflow Windows UI validation gera a revisão de teste. Ele valida fontes e ZIP efetivamente extraído e preserva artefatos. **Não executar o workflow publicador** antes da avaliação do dono. A fixture MP4 azul é sintética e exercita o decoder Qt também no Windows sem instalar um gerador externo.

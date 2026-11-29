@@ -1,6 +1,7 @@
 """Revisão Qt 0.1.41 com dados sintéticos locais; não consulta contas ou serviços."""
 import argparse
 import json
+import os
 import sys
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
@@ -21,7 +22,14 @@ def main():
     root=args.output.resolve();root.mkdir(parents=True,exist_ok=True)
     if (root/'review.sqlite').exists():raise SystemExit('Use uma pasta nova para preservar a evidência anterior.')
     config=root/'screen.json';config.write_text(json.dumps({'screens':[{'name':'review','width':1920,'height':1080,'logicalDpi':96,'logicalBaseDpi':96,'dpr':1}]}))
-    app=QApplication(['review','-platform','offscreen:configfile='+str(config)]);app.setStyle('Fusion');install_fonts(app)
+    # O ':' da letra de unidade do Windows é separador de parâmetros Qt.
+    # Carregue a configuração por nome relativo durante a criação do aplicativo.
+    previous=Path.cwd()
+    try:
+        os.chdir(root)
+        app=QApplication(['review','-platform','offscreen:configfile=screen.json'])
+    finally:os.chdir(previous)
+    app.setStyle('Fusion');install_fonts(app)
     db=Database(root/'review.sqlite');lib=Library(db)
     for key in ('artwork.auto','prices.auto'):lib.set_setting(key,False)
     lib.set_setting('appearance.theme','purple');lib.set_setting('profile.name','Perfil de revisão')

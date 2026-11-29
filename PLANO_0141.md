@@ -32,3 +32,9 @@ A leitura de Memórias ao reativar o app não deve provocar confirmação de ope
 Em 29/11 o dono reforçou: **não lançar ainda; enviar a versão de teste primeiro**. A preparação do ZIP Windows pode usar uma branch de revisão e o workflow `windows-ui-validation.yml`, que não tem publicação de release. Não executar `windows-release.yml`, não criar tag e não alterar 0.1.40. O relatório completo deve acompanhar o teste antes de qualquer lançamento.
 
 Validação: testes direcionados e capturas Qt em 1000×700, 1280×800 e 1920×1080 já executados. A suíte integral de uma só sessão apresentou falha nativa do Qt; lote de 30 arquivos também não isolou completamente os ciclos de vida. A execução agora usa um processo Qt por módulo, com todos os casos preservados e JUnit reunido. Conferir resultado final, contagem e pacote em PROJECT_STATUS.md e RELATORIO_CONTINUIDADE_CHECKPOINT.md. Não inferir Windows a partir de Linux.
+
+## Evidência da candidata b098052
+
+Após corrigir a vida útil dos widgets de teste e a leitura do índice no fechamento, o comando integral original aprovou **922 testes Linux em 129,95 s**, zero falhas/erros/skips. A execução Windows de revisão é 46316853214, sem etapa de publicação. ZIP e verificação final ainda dependem de seu resultado. O executável de teste deve corresponder ao código b098052; alterações documentais posteriores não alteram a versão publicada.
+
+A primeira execução Windows aprovou 922 casos e o ZIP extraído; o coletor adicional de capturas falhou por usar a letra de unidade no argumento da plataforma Qt. Corrigido o carregamento relativo de screen.json e antecipada a preservação do artefato já verificado. Nenhum módulo do aplicativo foi alterado nessa correção auxiliar.
