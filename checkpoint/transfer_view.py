@@ -39,11 +39,21 @@ class TransferCard(CardSurface):
         self.bar=QProgressBar();self.bar.setObjectName('transferProgress');self.bar.setTextVisible(False);self.bar.setFixedHeight(8)
         layout.addWidget(self.bar)
         self.metrics=text('','caption');layout.addWidget(self.metrics)
-        self.steps=text('','caption');layout.addWidget(self.steps)
-        self.message=text('','muted');layout.addWidget(self.message)
-        self.folder=action('Abrir pasta',self.open_folder);layout.addWidget(self.folder,0,Qt.AlignLeft)
+        actions=QHBoxLayout()
+        self.folder=action('Abrir pasta',self.open_folder);actions.addWidget(self.folder)
+        self.details_button=action('Detalhes',self.toggle_details)
+        self.details_button.setCheckable(True);actions.addWidget(self.details_button);actions.addStretch()
+        layout.addLayout(actions)
+        self.details=QWidget();details_layout=QVBoxLayout(self.details);details_layout.setContentsMargins(0,4,0,0)
+        layout.removeWidget(self.filename);details_layout.addWidget(self.filename)
+        self.steps=text('','caption');details_layout.addWidget(self.steps)
+        self.message=text('','muted');details_layout.addWidget(self.message)
+        layout.addWidget(self.details);self.details.hide()
         manager.updated.connect(self.changed)
         self.render()
+
+    def toggle_details(self):
+        self.details.setVisible(self.details_button.isChecked())
 
     def changed(self,task):
         if task.id==self.task.id:self.render()
@@ -70,6 +80,8 @@ class TransferCard(CardSurface):
         if task.cancel_requested and task.active:label='Cancelando · aguardando a operação atual'
         if task.stalled and task.active:label='Sem atualização de progresso há mais de 60 s. Aguarde ou cancele.'
         self.stage.setText(label)
+        if not task.active and task.status=='failed' and outcome.get('message'):
+            self.stage.setText(label+' · '+outcome['message'])
         self.title.setText(task.title);self.filename.setText(task.file_name)
         self.cancel.setVisible(task.active);self.cancel.setEnabled(not task.cancel_requested)
         self.retry.setVisible(self.allow_retry and not task.active and task.status in ('failed','partial','cancelled','interrupted'))
@@ -84,12 +96,12 @@ class TransferCard(CardSurface):
             self.bar.setRange(0,0);self.percent.setText('')
         else:
             self.bar.setRange(0,100);self.bar.setValue(100 if outcome.get('download_state')=='downloaded' else 0);self.percent.setText('')
-        self.bar.setVisible((task.active and task.status!='queued') or outcome.get('download_state')=='downloaded')
+        self.bar.setVisible(task.active and task.status!='queued')
         metrics=byte_text(received)+((' / '+byte_text(total)) if known else '')
         speed=progress.get('bytes_per_second');eta=progress.get('eta_seconds')
         if stage=='downloading' and isinstance(speed,(int,float)) and speed>0:metrics+=' · '+byte_text(speed)+'/s'
         if stage=='downloading' and isinstance(eta,(int,float)) and eta>=0:metrics+=' · estimado '+str(max(1,round(eta/60)))+' min'
-        self.metrics.setText(metrics);self.metrics.setVisible(bool(received) or known)
+        self.metrics.setText(metrics);self.metrics.setVisible(task.active and (bool(received) or known))
         phases=[]
         values={**progress,**outcome}
         if values:

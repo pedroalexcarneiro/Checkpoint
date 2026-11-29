@@ -88,8 +88,9 @@ def build_settings(window):
     fallback.toggled.connect(public_changed)
     disclosure('Avançado',extra,connections);connections.addStretch()
     from .transfer_view import TransferList
-    downloads.addWidget(text('Transferências','sectionTitle'));downloads.addWidget(TransferList(window.download_manager))
     for key,title in [('downloads','ROMs baixadas'),('captures','Capturas'),('save_backups','Backups de saves')]:downloads.addWidget(folder_row(window,key,title))
+    downloads.addWidget(text('Transferências','sectionTitle'))
+    downloads.addWidget(TransferList(window.download_manager))
     downloads.addStretch()
     grid=CardGrid(330,max_columns=2)
     for title,name,actions in [('Biblioteca','library',[('Criar backup',window.backup_database),('Abrir pasta de dados',lambda:QDesktopServices.openUrl(QUrl.fromLocalFile(str(window.library.db.path.parent.resolve()))))]),('Saves tradicionais','folder',[('Criar backup',window.backup_saves),('Restaurar saves',window.restore_saves)])]:
@@ -103,17 +104,11 @@ def build_settings(window):
     data.addWidget(action('Histórico de execuções',lambda:show_execution_history(window)),0,Qt.AlignLeft)
     frame,inside=card();inside.addWidget(text('Atualizações do Checkpoint','cardTitle'))
     update=action('Verificar atualizações',window.updates,True);update.setObjectName('checkUpdates');inside.addWidget(update,0,Qt.AlignLeft);data.addWidget(frame)
-    extra=QWidget();inside=QVBoxLayout(extra);inside.addWidget(action('Revisar sessões interrompidas',window.recover_sessions));disclosure('Avançado',extra,data)
+    data.addWidget(action('Revisar sessões interrompidas',window.recover_sessions),0,Qt.AlignLeft)
     from .emulator_dialog import EmulatorProfiles
     emulator_page.addWidget(text('Perfis de emuladores','sectionTitle'));emulator_page.addWidget(EmulatorProfiles(window.library));emulator_page.addStretch()
     from .trash_view import build_trash
     build_trash(window,trash_page)
-    archived=[game for game in window.library.games() if not window.library.is_owned(game['id']) and not window.library.sql.execute('SELECT 1 FROM wishlist WHERE game_id=?',(game['id'],)).fetchone()]
-    if archived:
-        archive=QWidget();inside=QVBoxLayout(archive)
-        for game in archived:
-            line=QHBoxLayout();line.addWidget(text(game['title']),1);line.addWidget(action('Adicionar à biblioteca',lambda checked=False,g=game['id']:window.acquire_wish(g)));inside.addLayout(line)
-        disclosure('Desejos removidos · '+count_text(len(archived),'jogo'),archive,data)
     data.addStretch()
     tabs.setCurrentIndex(min(getattr(window,'settings_section',0),tabs.count()-1));tabs.currentChanged.connect(window.settings_section_changed);layout.addWidget(tabs)
 

@@ -20,7 +20,7 @@ def test_game_detail_uses_banner_logo_tabs_and_preserves_files(library,folder,ap
     assert [window.detail_tabs.tabText(i) for i in range(4)]==['Visão geral','Atividade','Memórias','Arquivos']
     assert len(window.detail_page.findChildren(Hero))==1
     assert all(label.pixmap().isNull() for label in window.detail_page.findChildren(QLabel))
-    assert window.nav_buttons[1].isChecked()
+    assert window.nav_buttons[0].isChecked()
     window.detail_tabs.setCurrentIndex(2);window.detail(game)
     assert window.detail_tabs.currentIndex()==2
     assert library.get(game)['cover']==cover and Path(cover).is_file()
@@ -114,6 +114,8 @@ def test_home_places_activity_beside_continuity(library,app):
     activity=window.pages[0].findChild(QWidget,'homeWeekSummary')
     from PySide6.QtCore import QPoint
     page=window.pages[0];left=continuation.mapTo(page,QPoint());right=activity.mapTo(page,QPoint())
-    assert left.y()==right.y()
-    assert right.x()>left.x()+continuation.width()
+    assert left.y()+continuation.height()<right.y()
+    assert right.x()==left.x()
+    offers=window.pages[0].findChild(QWidget,'homeWishOffers')
+    assert activity.height()==offers.height()
     window.close()

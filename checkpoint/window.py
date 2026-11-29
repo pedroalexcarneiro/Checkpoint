@@ -77,14 +77,11 @@ class MainWindow(QMainWindow):
             from .ui_components import nav_icon
             item.setIcon(nav_icon(self.nav_names[index],self.theme.colors['muted']));item.setIconSize(QSize(21,21))
             self.nav_buttons.append(item)
-            if index==5:
-                nav.addStretch()
-                divider=QFrame();divider.setObjectName('sidebarDivider');divider.setFixedHeight(1);nav.addWidget(divider);nav.addSpacing(6)
             nav.addWidget(item)
         from . import __version__
         # O divisor agrupa Configurações e perfil no rodapé da lateral.
         from .ui_components import ProfileButton
-        self.profile_button=ProfileButton(self.library.setting('profile.name','Meu perfil'),self.open_profile);self.profile_button.setObjectName('profileButton');self.profile_button.setIcon(nav_icon('user',self.theme.colors['muted']));self.profile_button.setIconSize(QSize(22,22));self.profile_button.setToolTip('Perfil local e aparência');nav.addWidget(self.profile_button)
+        self.profile_button=ProfileButton(self.library.setting('profile.name','Meu perfil'),self.open_profile);self.profile_button.setObjectName('profileButton');self.profile_button.setIcon(nav_icon('user',self.theme.colors['muted']));self.profile_button.setIconSize(QSize(22,22));self.profile_button.setToolTip('Meu perfil')
         self.profile_button.setToolTip('Perfil local · Checkpoint v'+__version__)
         self.refresh_profile()
         layout.addWidget(sidebar)
@@ -93,7 +90,12 @@ class MainWindow(QMainWindow):
         main_area=QWidget();main_row=QHBoxLayout(main_area);main_row.setContentsMargins(0,0,0,0);main_row.setSpacing(0)
         main_row.addWidget(content,1);layout.addWidget(main_area,1)
         self.header_widget=QWidget();self.header_widget.setMinimumWidth(self.minimumWidth()-198-2*SPACE['lg']);self.header_widget.setMaximumWidth(1440-2*SPACE['lg']);self.header_widget.setFixedHeight(HEIGHT['button']+SPACE['xs']);self.header = QHBoxLayout(self.header_widget);self.header.setContentsMargins(0,0,0,0); self.heading = label('','title'); self.header.addWidget(self.heading); self.header.addStretch()
-        self.add_button=button('+ Adicionar jogo',self.add_library_game,True);self.header.addWidget(self.add_button); self.host.addWidget(self.header_widget)
+        self.add_button=button('+ Adicionar jogo',self.add_library_game,True);self.header.addWidget(self.add_button)
+        self.header_widget.setMinimumWidth(0)
+        self.topbar=QWidget();topbar=QHBoxLayout(self.topbar);topbar.setContentsMargins(0,0,0,0);topbar.setSpacing(12)
+        topbar.addWidget(self.header_widget,1);topbar.addWidget(self.profile_button)
+        self.profile_button.setFixedHeight(40);self.profile_button.setMaximumWidth(180)
+        self.host.addWidget(self.topbar)
         self.stack = QStackedWidget(); self.host.addWidget(self.stack,1)
         self.pages = []
         for _ in PAGES:
@@ -101,7 +103,11 @@ class MainWindow(QMainWindow):
         self.build_library()
         self.library_filters.removeWidget(self.search);self.search.setMinimumWidth(200);self.search.setMaximumWidth(280)
         self.search.addAction(nav_icon('search',self.theme.colors['muted']),QLineEdit.LeadingPosition)
-        self.header.insertWidget(2,self.search);self.header.setSpacing(12)
+        divider=QFrame();divider.setObjectName('sidebarDivider');divider.setFixedHeight(1);nav.addSpacing(10);nav.addWidget(divider);nav.addSpacing(6)
+        self.search.setMinimumWidth(0);self.search.setMaximumWidth(16777215);self.search.setPlaceholderText('Buscar na biblioteca');nav.addWidget(self.search)
+        from .sidebar_library import SidebarLibrary
+        self.sidebar_library=SidebarLibrary(self);nav.addWidget(self.sidebar_library,1)
+        self.header.setSpacing(12)
         self.search.returnPressed.connect(self.search_library)
         self.library_filters.removeWidget(self.platform);self.library_options.insertWidget(0,self.platform)
         self.library_options.insertWidget(1,self.custom_lists)
@@ -139,9 +145,12 @@ class MainWindow(QMainWindow):
         for i,control in enumerate(self.view_buttons):control.setChecked(i==index)
 
     def open_profile(self):
-        from .profile_dialog import ProfileDialog
-        dialog=ProfileDialog(self.library,self)
-        if dialog.exec()==QDialog.Accepted:self.refresh_profile()
+        panel=getattr(self,'profile_panel',None)
+        if panel is not None:
+            from shiboken6 import isValid
+            if isValid(panel) and panel.isVisible():panel.raise_();return
+        from .profile_panel import ProfilePanel
+        self.profile_panel=ProfilePanel(self);self.profile_panel.open_from_avatar()
 
     def refresh_profile(self):
         from .profile_dialog import avatar_icon
@@ -149,7 +158,12 @@ class MainWindow(QMainWindow):
         nickname=self.library.setting('profile.name','Meu perfil') or 'Meu perfil'
         self.profile_button.setText(nickname);self.profile_button.setToolTip(nickname)
         icon=avatar_icon(self.library.setting('profile.avatar',''),64)
-        self.profile_button.setIcon(icon if not icon.isNull() else nav_icon('user',self.theme.colors['muted']))
+        if icon.isNull():
+            from PySide6.QtGui import QPainter,QColor,QFont
+            pix=QPixmap(64,64);pix.fill(Qt.transparent);painter=QPainter(pix);painter.setRenderHint(QPainter.Antialiasing)
+            painter.setPen(Qt.NoPen);painter.setBrush(QColor(self.theme.colors['selected']));painter.drawEllipse(0,0,64,64)
+            painter.setPen(QColor(self.theme.colors['accent']));font=QFont();font.setPixelSize(26);font.setBold(True);painter.setFont(font);painter.drawText(pix.rect(),Qt.AlignCenter,nickname[:1].upper());painter.end();icon=QIcon(pix)
+        self.profile_button.setIcon(icon)
         self.profile_button.setIconSize(QSize(28,28))
 
     def showEvent(self,event):
@@ -208,7 +222,7 @@ class MainWindow(QMainWindow):
         self.host.setAlignment(self.header_widget,Qt.AlignLeft if index in (3,5) else Qt.Alignment())
         self.current_page = index; self.current_game = None;self.header_widget.show()
         for i,b in enumerate(self.nav_buttons): b.setChecked(i==index)
-        self.heading.show();self.heading.setText(PAGES[index]);self.add_button.setText('+ Adicionar jogo');self.add_button.setVisible(index in (0,1));self.search.setVisible(index in (0,1))
+        self.heading.show();self.heading.setText(PAGES[index]);self.add_button.setText('+ Adicionar jogo');self.add_button.setVisible(index in (0,1));self.search.setVisible(True)
         for control in self.view_buttons:control.setVisible(index==1)
         if index==0: self.home()
         elif index==1: self.refresh_library()
@@ -252,7 +266,8 @@ class MainWindow(QMainWindow):
         filter_button=QPushButton();filter_button.setIcon(nav_icon('filter',self.theme.colors['muted']));filter_button.setFixedSize(32,32);filter_button.setToolTip('Mais filtros');filter_button.setAccessibleName('Mais filtros');filter_button.setCheckable(True);filter_button.toggled.connect(self.extra_filters.setVisible);options.addWidget(filter_button)
         self.sort = QComboBox(); self.sort.addItem('Alfabeticamente','title'); self.sort.addItem('Adicionados recentemente','recent'); self.sort.addItem('Maior nota','rating')
         self.sort.currentIndexChanged.connect(self.refresh_library); options.addWidget(self.sort)
-        self.custom_lists=QComboBox();self.custom_lists.setObjectName('libraryLists');self.custom_lists.setAccessibleName('Listas da Biblioteca')
+        from .collection_selector import CollectionSelector
+        self.custom_lists=CollectionSelector();self.custom_lists.setObjectName('libraryLists');self.custom_lists.setAccessibleName('Listas da Biblioteca')
         self.custom_lists.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon);self.custom_lists.setMinimumContentsLength(15)
         self.library_list_id=self.library.setting('library.selected_list',None)
         self.update_custom_lists()
@@ -312,6 +327,7 @@ class MainWindow(QMainWindow):
 
     def refresh_library(self,*args):
         if not hasattr(self,'gallery'): return
+        if hasattr(self,'sidebar_library'):self.sidebar_library.refresh()
         from .local_rom import canonical_platform
         owned=self.library.owned_games()
         for combo,key,caption in [(self.platform,'platform','Todas'),(self.genre,'genre','Todos os gêneros')]:
@@ -466,6 +482,8 @@ class MainWindow(QMainWindow):
     def detail(self,game_id):
         game=self.library.get(game_id)
         if not game:return
+        if self.stack.currentWidget() is not getattr(self,'detail_page',None):
+            self.detail_origin=self.current_page
         from .detail_view import build_detail
         build_detail(self,game)
         self.upgrade_steam_banner(game)
@@ -1003,6 +1021,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self,event):
         from .jobs import Job
+        index_job=self.media_index.job
         if self.download_manager.busy and not self.system_shutdown:
             answer=QMessageBox.question(self,'Downloads ativos','Cancelar as transferências e fechar o Checkpoint? Arquivos existentes serão preservados.',
                 QMessageBox.Yes|QMessageBox.No,QMessageBox.No,
@@ -1017,7 +1036,7 @@ class MainWindow(QMainWindow):
                 elif self.close_after_downloads:
                     self.close_after_downloads=False;QTimer.singleShot(0,self.close)
             event.ignore();return
-        if self.capture_writer.busy or any(job.isRunning() for job in self.findChildren(Job)):
+        if self.capture_writer.busy or any(job is not index_job and job.isRunning() for job in self.findChildren(Job)):
             if self.system_shutdown:event.ignore();return
             QMessageBox.information(self,'Operação em andamento','Aguarde a operação terminar antes de fechar o Checkpoint.');event.ignore();return
         if self.save_jobs and not self.system_shutdown:
@@ -1025,6 +1044,31 @@ class MainWindow(QMainWindow):
         if self.launcher.active and not self.system_shutdown:
             if QMessageBox.question(self,'Sessões ativas','Fechar o Checkpoint? O jogo continuará aberto. O tempo acompanhado será salvo; o período com o Checkpoint fechado não será contado.')!=QMessageBox.Yes:
                 event.ignore(); return
+        panel=getattr(self,'profile_panel',None)
+        if panel is not None:
+            from shiboken6 import isValid
+            if isValid(panel) and panel.isVisible():
+                if not self.system_shutdown and not panel.confirm_close():event.ignore();return
+                panel.animation.stop();panel.backdrop.hide();panel.hide();panel.deleteLater()
+        if index_job is not None and index_job.isRunning():
+            # A leitura de pastas não deve abrir uma confirmação de operação ativa.
+            # É independente da conexão principal e pode terminar com segurança.
+            self.media_index.stop()
+            if not index_job.property('checkpointCloseCallback'):
+                index_job.finished.connect(self.finish_media_index_close,Qt.QueuedConnection)
+                index_job.setProperty('checkpointCloseCallback',True)
+            if not index_job.wait(300):
+                self.close_after_media_index=True;event.ignore();return
+        self.close_after_media_index=False
+        cache=getattr(self,'memory_art_cache',None)
+        if cache is not None and hasattr(cache,'video_thumbnails'):cache.video_thumbnails.stop()
         self.capture_shortcut.close();self.controller_capture.close();self.media_index.stop();self.price_queue.stop();self.timer.stop();self.status_timer.stop();self.download_manager.timer.stop();self.launcher.interrupt(reason='shutdown' if self.system_shutdown else 'closed');event.accept()
+
+    @Slot()
+    def finish_media_index_close(self):
+        if not getattr(self,'close_after_media_index',False):return
+        self.close_after_media_index=False
+        if not self.close() and not self.system_shutdown:
+            self.media_index.stopped=False;self.media_index.request()
 
 from .dialog_style import AppMessages as QMessageBox, AppInputs as QInputDialog

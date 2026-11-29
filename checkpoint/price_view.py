@@ -19,7 +19,7 @@ def source_url(library,game):
     return f'https://gg.deals/br/steam/app/{steam[0]}/' if steam else 'https://gg.deals/br/games/?'+urlencode({'title':game['title']})
 
 
-def source_link(library,game,label='Ver ofertas ↗'):
+def source_link(library,game,label='Ver ofertas'):
     url=source_url(library,game);link=action(label,lambda:QDesktopServices.openUrl(QUrl(url)));link.setObjectName('quiet');link.setToolTip(url);return link
 
 
@@ -52,15 +52,22 @@ def price_summary(library,game):
     current=value.get('lowest');usable=type(current) is int and current>0 and value.get('currency','BRL')=='BRL'
     stale=value.get('state') in ('unavailable','missing_steam_id') and usable
     label=text('Último preço salvo' if stale else 'Preço da API' if value.get('details_state') in ('price_mismatch','identity_mismatch','identity_unconfirmed') else 'Menor preço atual','caption');label.setWordWrap(False);row.addWidget(label)
-    amount=PriceAmount(money(current) if usable else '-');row.addWidget(amount)
+    prices=QHBoxLayout();prices.setSpacing(8)
+    discounted=usable and value.get('original') and value.get('discount')
+    if discounted:
+        original=text(money(value['original']),'caption');font=original.font();font.setStrikeOut(True);original.setFont(font)
+        original.setObjectName('priceOriginal');prices.addWidget(original)
+    amount=PriceAmount(money(current) if usable else '-');prices.addWidget(amount,1)
+    row.addLayout(prices)
     if not usable:row.addWidget(text(value.get('message') or ('Preços ainda não consultados.' if has_steam_id(library,game) else 'Sem ID da Steam para consultar ofertas.'),'caption'))
     kind={'retail':'Loja oficial','keyshop':'Keyshop'}.get(value.get('current_kind'))
     if kind and usable:
         shop=value.get('selected_offer',{}).get('shop','')
         label=text(kind+(' · '+shop if shop else ''),'secondary');label.setToolTip(label.text());row.addWidget(label)
-    if usable and value.get('original') and value.get('discount'):
-        discount=QHBoxLayout();original=text(money(value['original']),'caption');font=original.font();font.setStrikeOut(True);original.setFont(font);discount.addWidget(original);discount.addWidget(text('-'+str(value['discount'])+'%','priceDiscount'));discount.addStretch();row.addLayout(discount)
-    elif usable and value.get('details_enabled') and library.setting('prices.offer_details',False):
+    if discounted:
+        badge=text('-'+str(value['discount'])+'%','priceDiscount');badge.setAccessibleName(str(value['discount'])+'% de desconto')
+        row.addWidget(badge,0,Qt.AlignLeft)
+    if usable and not discounted and value.get('details_enabled') and library.setting('prices.offer_details',True):
         reason={'unavailable':'Página pública indisponível. Preço da API preservado.',
             'price_mismatch':'Os preços da API e da página divergem; desconto não confirmado.',
             'identity_mismatch':'A página pública não confirmou a mesma edição ou moeda.',
@@ -76,7 +83,7 @@ def price_summary(library,game):
 
 
 def comparison(window,game):
-    value=display_snapshot(window.library,game);frame,inside=card();head=QHBoxLayout();head.addWidget(text('Últimos preços consultados' if value.get('state') in ('unavailable','missing_steam_id') else 'Preços atuais','sectionTitle'));head.addStretch();head.addWidget(source_link(window.library,game,'Abrir comparação ↗'));inside.addLayout(head);inside.addWidget(attribution_link(),0,Qt.AlignLeft)
+    value=display_snapshot(window.library,game);frame,inside=card();head=QHBoxLayout();head.addWidget(text('Últimos preços consultados' if value.get('state') in ('unavailable','missing_steam_id') else 'Preços atuais','sectionTitle'));head.addStretch();head.addWidget(source_link(window.library,game,'Abrir comparação'));inside.addLayout(head);inside.addWidget(attribution_link(),0,Qt.AlignLeft)
     inside.addWidget(price_summary(window.library,game))
     kinds=[('retail','Lojas oficiais')]
     if window.library.setting('prices.include_keyshops',False):kinds.append(('keyshop','Lojas de chaves'))
@@ -87,8 +94,8 @@ def comparison(window,game):
         offers=[offer for offer in value.get('offers',[]) if offer.get('kind')==kind]
         for offer in offers[:8]:
             row=QHBoxLayout();row.addWidget(text(offer['shop']+(' · '+offer['drm'] if offer.get('drm') else ''),'muted'),1)
-            link=action(money(offer['cents'])+' ↗',lambda checked=False,url=offer['url']:QDesktopServices.openUrl(QUrl(url)));link.setObjectName('quiet');row.addWidget(link);inside.addLayout(row)
+            link=action(money(offer['cents']),lambda checked=False,url=offer['url']:QDesktopServices.openUrl(QUrl(url)));link.setObjectName('quiet');row.addWidget(link);inside.addLayout(row)
     if value.get('checked_at'):inside.addWidget(text('Consultado em '+datetime_display(value['checked_at'])+' · BRL','caption'))
     if value.get('state')=='unavailable' and value.get('lowest'):inside.addWidget(text(value.get('message') or 'Falha na consulta. Último preço salvo preservado.','muted'))
-    inside.addWidget(source_link(window.library,game,'Ver todas as ofertas ↗'),0,Qt.AlignLeft)
+    inside.addWidget(source_link(window.library,game,'Ver todas as ofertas'),0,Qt.AlignLeft)
     return frame

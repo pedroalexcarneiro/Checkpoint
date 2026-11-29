@@ -165,6 +165,17 @@ class MediaFolderIndex(QObject):
                             if signature(Path(path))!=stamp:
                                 self.rescan=True;continue
                         except OSError:continue
+                        previous=[dict(row) for row in sql.execute(
+                            'SELECT * FROM media_files WHERE game_id=? AND kind=?',(game_id,kind))
+                            if Path(row['path']).name.casefold()==Path(path).name.casefold()
+                            and not Path(row['path']).is_file()]
+                        if len(previous)==1 and not sql.execute('SELECT 1 FROM media_files WHERE path=?',(path,)).fetchone():
+                            old=previous[0]
+                            sql.execute('UPDATE media_files SET path=? WHERE id=? AND path=?',
+                                        (path,old['id'],old['path']))
+                            missing.discard(old['path'])
+                            changed.add(game_id)
+                            continue
                         mtime=datetime.fromtimestamp(stamp[1]/1_000_000_000,timezone.utc).isoformat()
                         cursor=self.library.sql.execute(
                             'INSERT INTO media_files(game_id,path,caption,created_at,kind) '
@@ -207,11 +218,13 @@ def scan_library(database,waiting,rejected):
         sql.row_factory=sqlite3.Row
         library=Library(SimpleNamespace(path=database,connection=sql))
         folders=known_folders(library)
-        records=set();indexed={}
-        if folders:
-            for row in sql.execute('SELECT path FROM media_files'):
-                path=row['path']
-                records.add(path)
-                indexed.setdefault(Path(path).parent,set()).add(path)
+        records=set();indexed={};missing_records=set()
+        for row in sql.execute('SELECT path FROM media_files'):
+            path=row['path']
+            records.add(path)
+            if not Path(path).is_file():missing_records.add(path)
+            indexed.setdefault(Path(path).parent,set()).add(path)
         ignored=set(library.setting(IGNORED,[]))
-    return scan_folders(folders,records,indexed,ignored,waiting,rejected)
+    result=scan_folders(folders,records,indexed,ignored,waiting,rejected)
+    result[3].update(missing_records)
+    return result

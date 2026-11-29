@@ -47,17 +47,16 @@ def test_recent_cards_height_follows_content_and_button_fits(ui, app):
         section = w.pages[0].findChild(QWidget, 'homeRecentSection')
         right = w.pages[0].findChild(QWidget, 'homeWeekSummary')
         if size[0] >= 1280:
-            assert section.mapTo(w, QPoint()).y() == right.mapTo(w, QPoint()).y()
+            assert section.mapTo(w, QPoint()).y()+section.height() < right.mapTo(w, QPoint()).y()
         strip = section.findChild(GameStrip)
         assert strip.tiles
         for tile in strip.tiles:
-            play = next(b for b in tile.findChildren(QPushButton) if b.property('homeContinue'))
-            assert play.width() >= play.sizeHint().width()
+            assert not any(b.property('homeContinue') for b in tile.findChildren(QPushButton))
             labels = tile.findChildren(SingleLineInfo)
             gaps = [b.y() - a.geometry().bottom() for a, b in zip(labels, labels[1:])]
             assert all(0 <= gap <= 13 for gap in gaps)
             assert 0 <= tile.height() - labels[-1].geometry().bottom() <= 16
-        assert any(l.text() == 'Últimas sessões' for l in section.findChildren(QLabel))
+        assert any(l.text() == 'Últimos jogos jogados' for l in section.findChildren(QLabel))
 
 
 def test_session_carousel_mouse_and_keyboard_show_other_sessions(ui, app):
@@ -66,7 +65,7 @@ def test_session_carousel_mouse_and_keyboard_show_other_sessions(ui, app):
     # Início passou a exibir jogos únicos por pedido posterior do dono.
     # Cinco jogos distintos mantêm a cobertura das setas sem repetir cards.
     with w.library.sql:
-        for n in range(3):
+        for n in range(7):
             game=w.library.save_game({'title':f'Outro jogo de teste {n}','platform':'PC'})
             w.library.sql.execute("INSERT INTO play_sessions(game_id,started_at,state,pid) VALUES(?,?,'finished',?)",
                 (game,(datetime.now(timezone.utc)-timedelta(days=n+1)).isoformat(),200+n))
@@ -194,11 +193,11 @@ def test_resizing_preserves_visible_session_focus_and_card(ui,app):
     sessions(w,identity);w.resize(1280,800);w.navigate(0);settle(app)
     strip=w.pages[0].findChild(GameStrip)
     first=strip.tiles[0]
-    play=next(b for b in first.findChildren(QPushButton) if b.property('homeContinue'))
+    play=first.findChild(RecentArtwork)
     play.setFocus(Qt.TabFocusReason)
     for size in ((1920,1080),(1280,800)):
         w.resize(*size);settle(app)
         assert strip.tiles[0] is first and first.isVisibleTo(w)
         assert app.focusWidget() is play
         art=first.findChild(RecentArtwork)
-        assert play.y()>art.geometry().bottom()
+        assert play is art and first.rect().contains(art.geometry())

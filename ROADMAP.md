@@ -1,5 +1,15 @@
 # Próximos passos
 
+## 0.1.41 — revisão antes de lançamento
+
+Implementação da nova composição, perfil e correções locais concluída; fechar
+validação integral em processos Qt isolados, build e smoke Windows do ZIP,
+conferir integridade e enviar pacote de teste com relatório completo ao dono.
+**Não publicar release/tag.** Aguardar avaliação da versão de teste; o dono vai
+indicando ajustes das demais abas durante essa revisão. Nomes físicos de ROMs,
+Steam Família e preços de console não foram adicionados a esta entrega.
+
+
 ## Revisão local pós-0.1.39
 
 Código d808f76 aprovado em 808 testes Linux e smoke isolado; relatório/capturas

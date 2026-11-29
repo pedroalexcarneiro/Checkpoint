@@ -116,8 +116,12 @@ def build_wishlist(window):
     filters=QHBoxLayout();filters.setSpacing(10);platform=WishFilterCombo();platform.setObjectName('wishlistPlatform');platform.setAccessibleName('Plataforma dos desejos')
     platform.setMaximumWidth(118)
     choices=options(rows)
+    platform.setVisible(len(choices)>2)
+    platform.setToolTip('Filtrar os jogos já adicionados aos desejos por plataforma.')
     for caption,key in choices:platform.addItem(caption,key)
     saved=window.library.setting('wishlist.platform_filter','all')
+    if platform.findData(saved)<0:
+        saved='all';window.library.set_setting('wishlist.platform_filter',saved)
     platform.setCurrentIndex(max(0,platform.findData(saved)));filters.addWidget(platform)
     def change_platform(index):
         window.library.set_setting('wishlist.platform_filter',platform.itemData(index));window.wishlist()
@@ -141,7 +145,7 @@ def build_wishlist(window):
     keyshops.toggled.connect(include_keyshops);filters.insertWidget(2,keyshops);filters.addStretch()
     discounts=QCheckBox('Completar descontos')
     discounts.setObjectName('wishlistOfferDetails')
-    discounts.setChecked(window.library.setting('prices.offer_details',False))
+    discounts.setChecked(window.library.setting('prices.offer_details',True))
     def complete_discounts(value):
         set_offer_details(window.library,value)
         if value:window.price_queue.submit([game['id'] for game in rows])
@@ -195,11 +199,8 @@ def memory_card(window,record,diary_only=False,thumbnail_cache=None):
     else:
         callback=lambda checked=False,m=record:window.show_media(m)
         caption=record['caption'] or Path(record['path']).name
-        if thumbnail_cache is None:
-            preview=ArtworkButton(record['path'],caption,callback,height=160,background=False)
-        else:
-            from .memory_artwork import MemoryArtwork
-            preview=MemoryArtwork(record['path'],caption,callback,thumbnail_cache)
+        from .memory_artwork import MemoryArtwork,memory_cache
+        preview=MemoryArtwork(record['path'],caption,callback,thumbnail_cache or memory_cache(window))
         inside.addWidget(preview)
         if record['caption']:inside.addWidget(text(record['caption'],'muted'))
         inside.addStretch()

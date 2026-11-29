@@ -15,6 +15,19 @@ def seed_recent(w,i):
     return j
 
 
+
+def standalone_carousel(window,app):
+    # O Início agora usa feed. A faixa antiga continua coberta como componente.
+    from checkpoint.smooth_scroll import SmoothScrollArea
+    from checkpoint.home_data import recent_memories
+    home=window.pages[0].findChild(SmoothScrollArea,'homeScroll')
+    existing=home.findChild(MemoryCarousel)
+    if existing is not None:return existing
+    carousel=MemoryCarousel(window,recent_memories(window.library),page_scroll=home)
+    home.widget().layout().insertWidget(home.widget().layout().count()-1,carousel)
+    for _ in range(8):app.processEvents()
+    return carousel
+
 def test_home_actions_are_distinct_and_week_summary_has_no_second_heading_line(ui,app,monkeypatch):
     w,i=ui;j=seed_recent(w,i);calls=[]
     monkeypatch.setattr(w,'detail',lambda identity:calls.append(('detail',identity)))
@@ -24,11 +37,10 @@ def test_home_actions_are_distinct_and_week_summary_has_no_second_heading_line(u
     cards=w.pages[0].findChildren(RecentGameCard);assert {c.game_id for c in cards}=={i}
     first=next(c for c in cards if c.game_id==i)
     QTest.mouseClick(first.findChild(RecentArtwork),Qt.LeftButton);assert calls==[('detail',i)]
-    play=next(b for b in first.findChildren(QPushButton) if b.property('homeContinue'))
-    play.click();assert calls==[('detail',i),('setup',i)]
+    assert not any(b.property('homeContinue') for b in first.findChildren(QPushButton))
     QTest.mouseClick(banner,Qt.LeftButton);assert calls[-1]==('detail',j)
     QTest.mouseClick(banner.play_button,Qt.LeftButton)
-    assert calls==[('detail',i),('setup',i),('detail',j),('setup',j)]
+    assert calls==[('detail',i),('detail',j),('setup',j)]
     summary=w.pages[0].findChild(QWidget,'homeWeekSummary')
     assert not summary.findChildren(QPushButton)
     w.nav_buttons[4].click();assert w.current_page==4
@@ -43,27 +55,26 @@ def test_home_columns_align_top_and_art_is_contained(ui,app):
         summary=page.findChild(QWidget,'homeWeekSummary')
         left_origin=left.mapTo(page,QPoint());summary_origin=summary.mapTo(page,QPoint())
         offers_origin=offers.mapTo(page,QPoint())
-        assert abs(left_origin.y()-summary_origin.y())<=2
-        assert left_origin.x()+left.width()<summary_origin.x()==offers_origin.x()
-        assert summary_origin.y()+summary.height()<offers_origin.y()
+        assert summary_origin.y()>left_origin.y()+left.height()
+        assert summary_origin.x()==left_origin.x()
+        assert offers_origin.x()>summary_origin.x()+summary.width()
+        assert summary_origin.y()==offers_origin.y() and summary.height()==offers.height()
         for art in page.findChildren(RecentArtwork):
             if not art.pixmap.isNull():assert art.rect().contains(art.image_target().toAlignedRect())
         assert any(l.text()=='Ofertas' for l in page.findChildren(QLabel))
         assert not any(l.text()=='Ofertas dos desejos' for l in page.findChildren(QLabel))
         from checkpoint.home_components import SingleLineInfo
         for card in page.findChildren(RecentGameCard):
-            info=card.findChildren(SingleLineInfo);assert len(info)==3
+            info=card.findChildren(SingleLineInfo);assert len(info)==1
             assert all(not label.wordWrap() and '\n' not in label.text() for label in info)
-            assert info[0].full_text in ('Não iniciado','Jogando','Pausado','Concluído','Abandonado')
-            assert info[1].full_text.startswith('Última vez:') and info[1].toolTip()
-            assert info[2].full_text.startswith('Tempo total:')
+            assert 'h' in info[0].full_text
 
 
 def test_memory_carousel_bounds_keyboard_and_no_data_changes(ui,app):
     w,i=ui
     for n in range(6):w.library.add_diary(i,f'Nota própria {n}')
     before=[tuple(r) for r in w.library.sql.execute('SELECT * FROM diary_entries')]
-    w.navigate(0);app.processEvents();carousel=w.pages[0].findChild(MemoryCarousel)
+    w.navigate(0);app.processEvents();carousel=standalone_carousel(w,app)
     assert not carousel.previous.isEnabled() and carousel.next.isEnabled()
     track=carousel.track;bar=track.horizontalScrollBar();cards=carousel.cards.copy()
     viewport=track.viewport()
@@ -88,7 +99,7 @@ def test_recent_memories_fill_panel_with_two_centered_standard_cards(ui,app):
     for note in ('Primeira nota','Segunda nota'):w.library.add_diary(game,note)
     w.resize(1280,800);w.navigate(0)
     for _ in range(8):app.processEvents()
-    page=w.pages[0];carousel=page.findChild(MemoryCarousel)
+    page=w.pages[0];carousel=standalone_carousel(w,app)
     assert [card.width() for card in carousel.cards]==[300,300]
     body=page.findChild(QScrollArea,'homeScroll').widget()
     assert carousel.width()==body.width()-body.layout().contentsMargins().right()
@@ -109,7 +120,7 @@ def test_memory_track_keeps_vertical_wheel_and_loads_more_without_replacing_card
     for _ in range(8):app.processEvents()
     page=window.pages[0]
     home=page.findChild(SmoothScrollArea,'homeScroll')
-    carousel=page.findChild(MemoryCarousel)
+    carousel=standalone_carousel(window,app)
     track=carousel.track
     assert len(carousel.cards)==24
     first=carousel.cards[0]
@@ -160,8 +171,7 @@ def test_three_recent_games_carousel_preserves_every_cover_edge(ui,app,folder):
         assert [card.game_id for card in strip.tiles]==identities[1:11]
         track=strip.track;view=track.viewport()
         if size[0]==1000:
-            x=strip.tiles[2].mapTo(view,QPoint()).x()
-            assert x<view.width()<x+strip.tiles[2].width()
+            assert any(card.mapTo(view,QPoint()).x()<view.width()<card.mapTo(view,QPoint()).x()+card.width() for card in strip.tiles)
         from checkpoint.home_components import HomeSectionHeader
         header=w.pages[0].findChild(QWidget,'homeRecentSection').findChild(HomeSectionHeader)
         assert strip.previous.parentWidget() is header and strip.next.parentWidget() is header

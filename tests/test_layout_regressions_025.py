@@ -33,7 +33,8 @@ def test_sidebar_and_page_bounds_at_full_hd(library,app):
         assert sidebar.x()==0
         if page==0:
             useful=window.width()-sidebar.width()
-            assert useful-64<=window.header_widget.width()<=useful-48
+            assert useful-64<=window.topbar.width()<=useful-48
+            assert window.profile_button.parentWidget() is window.topbar
         else:assert window.header_widget.width()<=1392
         assert window.header_widget.width()>=700
     window.close()

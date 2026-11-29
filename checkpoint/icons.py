@@ -13,6 +13,8 @@ NAMES={'home':'house','library':'layout-grid','stats':'chart-no-axes-column',
        'close':'x','chevron':'chevron-down','chevron-right':'chevron-right','back':'arrow-left','more':'ellipsis',
        'check':'check','warning':'circle-alert','busy':'loader-circle'}
 NAMES['chevron-left']='chevron-right'
+NAMES['edit']='pencil'
+NAMES['camera']='camera'
 
 @lru_cache(maxsize=512)
 def lucide_icon(name,color,size=24,filled=False):

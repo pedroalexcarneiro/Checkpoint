@@ -20,7 +20,8 @@ def family(value):
 
 def options(games):
     extra={canonical(g.get('platform')) for g in games if family(g.get('platform')).startswith('platform:')}
-    return [*FAMILIES,*[(p or 'Não definida','platform:'+p) for p in sorted(extra)]]
+    present={family(g.get('platform')) for g in games}
+    return [*(entry for entry in FAMILIES if entry[1]=='all' or entry[1] in present),*[(p or 'Não definida','platform:'+p) for p in sorted(extra)]]
 
 
 def selected(games,key):return list(games) if key=='all' else [g for g in games if family(g.get('platform'))==key]

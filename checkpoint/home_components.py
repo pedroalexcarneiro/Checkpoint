@@ -198,19 +198,15 @@ class RecentArtwork(QPushButton):
 class RecentGameCard(CardSurface):
     def __init__(self,window,game):
         super().__init__();self.game_id=game['id'];self.session_id=game.get('session_id');self.setObjectName('recentGameCard');self.setMinimumWidth(0)
+        self.setStyleSheet('QFrame#recentGameCard {background: transparent; border: none;}')
         self.open_detail=lambda:window.detail(self.game_id)
         self.setCursor(Qt.PointingHandCursor)
         self.setSizePolicy(QSizePolicy.Preferred,QSizePolicy.Maximum)
         inside=QVBoxLayout(self);inside.setContentsMargins(8,12,8,12);inside.setSpacing(10)
         inside.setAlignment(Qt.AlignTop)
         inside.addWidget(RecentArtwork(game,window,maximum_height=230))
-        play=home_play_action(window,game);play.ensurePolished()
-        play.setMinimumWidth(play.sizeHint().width());play.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Fixed)
-        inside.addWidget(play)
         title=ElidedAction(game['title'],self.open_detail);title.setObjectName('activityLink');inside.addWidget(title)
-        inside.addWidget(SingleLineInfo(display_status(game.get('status')),'muted'))
-        inside.addWidget(SingleLineInfo(last_played_text(game['last_played']),tooltip='Última vez: '+datetime_display(game['last_played'])))
-        inside.addWidget(SingleLineInfo('Tempo total: '+format_time(game['seconds'])))
+        inside.addWidget(SingleLineInfo(format_time(game['seconds']),'muted'))
 
     def mouseReleaseEvent(self,event):
         if event.button()==Qt.LeftButton and self.rect().contains(event.position().toPoint()):

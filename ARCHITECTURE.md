@@ -1,5 +1,33 @@
 # Arquitetura
 
+## Candidata 0.1.41
+
+`ProfilePanel` é QDialog com flags Widget, filho da área cliente. Não cria outra
+janela do sistema: posiciona-se na metade direita, acompanha o pai e usa máscara
+circular animada a partir do avatar. Um screenshot irmão com efeito de desfoque
+recebe cliques externos. Fechamento por X/Esc/fundo e fechamento do app respeitam
+rascunho. Campos persistem atomicamente em settings sob profile.*, schema 4.
+Fotos são cópias imutáveis no ImageCache; o recorte anterior permanece compatível.
+Favoritos externos são registros exclusivos do perfil, sem posse na Biblioteca.
+
+`SidebarLibrary` usa modelos Qt e miniaturas por demanda, mantendo filtros e IDs
+do serviço LibraryLists. `CollectionSelector` separa busca/seleção das ações do
+editor. `ActivityFeed` deriva dados locais de sessões válidas e memórias, limitado
+a doze entradas recentes; nenhum indicador usa fixtures em produção.
+
+`VideoThumbnails` mantém um QMediaPlayer/QVideoSink, áudio mudo, fila unitária,
+seek de aproximadamente 30%, timeout e cache JPEG por caminho/tamanho/mtime.
+A rasterização usa ArtworkCache. O player só é criado quando um vídeo é pedido
+e para ao encerrar o app. O índice de mídias pode atualizar um caminho ausente
+apenas por nome único do mesmo jogo/tipo em diretório explicitamente associado,
+preservando ID, legenda e data. Associação ambígua não substitui dados.
+
+Ao fechar, a leitura independente de Memórias não entra no aviso de trabalho
+ativo. O app aguarda até 300 ms; se ainda estiver lendo, conclui o fechamento pelo
+sinal finished, sem encerrar QThread à força. Um fechamento cancelado retoma o
+índice. Downloads, gravação e operações de saves mantêm os guardas existentes.
+
+
 ## Rodada de estabilidade 0.1.39
 
 Diálogos centralizam só na primeira apresentação. Resize limita tamanho pela

@@ -25,12 +25,14 @@ def test_wish_platform_dropdown_filters_families_without_changing_games(ui,app):
     assert [tuple(r) for r in w.library.sql.execute('SELECT * FROM games')]==before
 
 
-def test_empty_platform_filter_keeps_controls_and_clear_action(ui,app):
+def test_platform_filter_omits_platforms_without_wishes(ui,app):
     w,i=ui
     with w.library.sql:w.library.sql.execute('INSERT INTO wishlist(game_id) VALUES(?)',(i,))
     w.navigate(2);app.processEvents();combo=w.pages[2].findChild(QComboBox,'wishlistPlatform')
     assert combo is not None
-    combo.setCurrentIndex(combo.findData('switch'));app.processEvents()
-    assert not w.pages[2].findChildren(WishCard)
-    assert w.pages[2].findChild(QComboBox,'wishlistOrder') is not None
-    assert any(l.text()=='Nenhum desejo nesta plataforma' for l in w.pages[2].findChildren(QLabel))
+    assert combo.findData('switch')==-1
+    assert combo.findData('playstation')==-1
+    assert combo.findData('xbox')==-1
+    assert combo.currentData()=='all'
+    assert combo.isHidden()
+    assert len(w.pages[2].findChildren(WishCard))==1

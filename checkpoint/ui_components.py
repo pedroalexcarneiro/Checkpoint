@@ -295,6 +295,3 @@ class ProfileButton(QPushButton):
         super().__init__(title,parent);self.clicked.connect(callback)
     def paintEvent(self,event):
         super().paintEvent(event)
-        from .design_system import colors
-        p=QPainter(self);p.setPen(QPen(QColor(colors()['muted']),1.6,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin));x=self.width()-15;y=self.height()/2
-        p.drawPolyline(QPolygonF([QPointF(x-3,y-2),QPointF(x,y+1),QPointF(x+3,y-2)]));p.end()

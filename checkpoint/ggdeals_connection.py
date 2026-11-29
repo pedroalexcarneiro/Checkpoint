@@ -15,7 +15,7 @@ class GgDealsConnection(QFrame):
         for button in (self.save_button,self.remove_button):button.setMinimumSize(120,36)
         self.notice=text('','caption');body.addWidget(self.notice)
         self.offer_details=QCheckBox('Completar descontos da API pela página pública')
-        self.offer_details.setObjectName('ggdealsOfferDetails');self.offer_details.setChecked(window.library.setting('prices.offer_details',False))
+        self.offer_details.setObjectName('ggdealsOfferDetails');self.offer_details.setChecked(window.library.setting('prices.offer_details',True))
         self.offer_details.toggled.connect(self.change_offer_details);body.addWidget(self.offer_details)
         self.entry.textChanged.connect(lambda value:self.save_button.setEnabled(bool(value.strip())))
         self.entry.returnPressed.connect(self.save);self.save_button.setEnabled(False);self.update_state()

@@ -14,14 +14,25 @@ class OfferDetailsProvider:
         if base.get('currency')!='BRL':return result
         try:canonical=game_url(base.get('url',''))
         except (IntegrationError,ValueError,TypeError):
-            result['details_state']='identity_unconfirmed';return result
+            # A API também retorna o redirecionamento oficial por Steam ID.
+            # Resolva esse endereço, sem procurar títulos ou misturar edições.
+            from .integrations.steam import app_id
+            try:
+                expected=f'https://gg.deals/br/steam/app/{app_id(identity)}/'
+                if base.get('url')!=expected:raise ValueError()
+            except (IntegrationError,ValueError,TypeError):
+                result['details_state']='identity_unconfirmed';return result
+            canonical=None
         try:
             details=self.public.prices(identity,url=canonical)
-            if details.get('currency')!='BRL' or game_url(details.get('url',''))!=canonical:
+            resolved=game_url(details.get('url',''))
+            if canonical is None:canonical=resolved
+            if details.get('currency')!='BRL' or resolved!=canonical:
                 result['details_state']='identity_mismatch';return result
         except Exception:
             # Não propagar corpo/URL/erro do transporte e não perder a API válida.
             result['details_state']='unavailable';return result
+        result['url']=canonical
         result['detail_prices']={kind:details.get(kind) for kind in ('retail','keyshop')}
         excluded=details.get('excluded_minima') or {}
         result['unconfirmed_kinds']=[kind for kind in ('retail','keyshop') if

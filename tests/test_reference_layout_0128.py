@@ -12,7 +12,9 @@ def test_sidebar_keeps_identity_navigation_footer_and_profile_chevron(library,ap
     assert window.brand.accessibleName()=='Checkpoint'
     assert isinstance(window.profile_button,ProfileButton)
     divider=sidebar.findChild(QWidget,'sidebarDivider')
-    assert divider.y()<window.nav_buttons[5].y()<window.profile_button.y()
+    assert window.nav_buttons[4].y()<window.nav_buttons[5].y()<divider.y()
+    assert window.profile_button.parentWidget() is window.topbar
+    assert window.search.parentWidget() is sidebar
     assert window.nav_buttons[0].isChecked();window.close()
 
 
@@ -28,7 +30,7 @@ def test_home_has_reference_hero_cta_and_personal_sections(library,app):
     assert cta.text()=='Continuar'
     assert not any(button.text()=='Ver histórico' for button in window.pages[0].findChildren(QPushButton))
     labels=[label.text() for label in window.pages[0].findChildren(QLabel)]
-    assert 'Últimas sessões' in labels and 'Resumo da semana' in labels and 'Memórias recentes' in labels
+    assert 'Últimos jogos jogados' in labels and 'Resumo da semana' in labels and 'Atividade recente' in labels
     from unittest.mock import patch
     with patch.object(window,'edit_game') as setup:
         cta.click();setup.assert_called_once_with(identity)

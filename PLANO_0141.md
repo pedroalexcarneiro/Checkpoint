@@ -1,0 +1,34 @@
+# Checkpoint 0.1.41 — feed, perfil e revisão de uso
+
+Pedido aprovado em 29/11/2026. Base publicada 0.1.40, branch feat/0141-feed-perfil-memorias.
+A referência visual é checkpoint-perfil-banner-amplo.html, aprovada na conversa.
+
+## Entrega
+
+- Início com banner clicável, últimos jogos em faixa de largura total, resumo e ofertas com alturas equivalentes abaixo e feed pessoal real, sem filtros ou textos promocionais.
+- Lateral com Configurações após Estatísticas, busca antes dos jogos e perfil no topo direito.
+- Perfil com expansão circular a partir do avatar, desfoque e altura limitada, banner panorâmico editável, foto/nome sobre a arte, Bio de 200 caracteres em campo fixo, jogo favorito individual, até vinte jogos favoritos, quatro jogos em Quero jogar, capas 2:3 e escolha de catálogo ou biblioteca. Aviso horizontal ao sair sem salvar.
+- Memórias recupera caminhos de mídias movidas para a pasta explicitamente associada ao mesmo jogo, preservando IDs, legenda e data. Evitar associações ambíguas. Vídeos recebem miniatura de frame decodificado em segundo plano.
+- Voltar da ficha usa a página de origem.
+- Downloads compacto com detalhes expansíveis e pastas acima da fila. Remover Desejos removidos e expor Revisar sessões interrompidas fora de Avançado.
+- Revisar apresentação de emuladores e perfis.
+- Regressões específicas, suíte completa, capturas Qt, smoke isolado, documentação e commits.
+
+Autorizações de publicação da 0.1.40 são históricas. Esta rodada prepara a nova versão e valida localmente. Credenciais, arquivos de mídia pessoais, ROMs e saves não são usados nos testes.
+
+## Ajustes adicionais pedidos durante a implementação
+
+- Referência `checkpoint-prototipo-v8.html` do Claude para polimento das demais abas; não substituir o Início já aprovado nem copiar métricas fictícias.
+- Desejos: desconto percentual visível, original riscado e atual lado a lado. A API oficial não traz o preço original; complemento público deve verificar a oferta, edição e moeda. Corrigido o endereço oficial de redirecionamento por Steam ID, anteriormente rejeitado antes da consulta. Complemento ligado por padrão, preservando uma desativação explícita salva.
+- O filtro de plataformas filtra somente os desejos existentes e não consulta preços de consoles. Listar apenas famílias presentes; ocultar o controle se houver somente uma plataforma; limpar uma escolha persistida que deixou de existir.
+- Substituir popup nativo de coleções por painel com busca e ações Criar coleção/Gerenciar separadas dos itens de filtro. IDs, membros, filtros combinados e persistência anteriores permanecem.
+
+## Estado da candidata de teste
+
+As mudanças de Início, lateral, perfil, feed, preços, coleções e correções funcionais estão implementadas. O perfil é um widget filho do aplicativo, não uma janela independente; acompanha movimentação/redimensionamento e mantém expansão/recolhimento circular. O avatar no banner foi aumentado de 76 para **92 px** a pedido posterior do dono. Miniaturas do perfil usam o cache assíncrono existente.
+
+A leitura de Memórias ao reativar o app não deve provocar confirmação de operação ativa ao fechar: encerra a leitura independente, aguarda brevemente e termina o fechamento quando necessário, sem destruir thread em execução. Há regressão específica.
+
+Em 29/11 o dono reforçou: **não lançar ainda; enviar a versão de teste primeiro**. A preparação do ZIP Windows pode usar uma branch de revisão e o workflow `windows-ui-validation.yml`, que não tem publicação de release. Não executar `windows-release.yml`, não criar tag e não alterar 0.1.40. O relatório completo deve acompanhar o teste antes de qualquer lançamento.
+
+Validação: testes direcionados e capturas Qt em 1000×700, 1280×800 e 1920×1080 já executados. A suíte integral de uma só sessão apresentou falha nativa do Qt; lote de 30 arquivos também não isolou completamente os ciclos de vida. A execução agora usa um processo Qt por módulo, com todos os casos preservados e JUnit reunido. Conferir resultado final, contagem e pacote em PROJECT_STATUS.md e RELATORIO_CONTINUIDADE_CHECKPOINT.md. Não inferir Windows a partir de Linux.

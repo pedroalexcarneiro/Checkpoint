@@ -82,7 +82,8 @@ def test_disabled_details_make_no_extra_request_and_api_failure_preserves_cache(
 def test_details_option_is_explicit_and_rechecks_without_discarding_cache(ui,app):
     window,identity=ui;window.navigate(5)
     control=window.pages[5].findChild(QCheckBox,'ggdealsOfferDetails')
-    assert control is not None and not control.isChecked()
+    assert control is not None and control.isChecked()
+    control.setChecked(False)
     key=f'prices.ggdeals.{identity}';cache={'retail':6000,'currency':'BRL','historical':2000}
     window.library.set_setting(key,cache)
     previous=window.library.setting('prices.config_version',0)

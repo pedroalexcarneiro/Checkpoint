@@ -92,6 +92,9 @@ def test_factory_selects_api_or_configured_public_fallback(library,monkeypatch):
     library.set_setting('prices.public_fallback',False)
     with pytest.raises(IntegrationError):default_provider(library)
     vault.get.return_value=secrets.token_urlsafe(32)
+    from checkpoint.price_enrichment import OfferDetailsProvider
+    assert isinstance(default_provider(library),OfferDetailsProvider)
+    library.set_setting('prices.offer_details',False)
     assert isinstance(default_provider(library),GgDealsApiProvider)
 
 

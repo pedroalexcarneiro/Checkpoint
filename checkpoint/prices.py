@@ -70,6 +70,7 @@ def selected_quote(library,game_id):
 def needs_update(library,game_id):
     value=snapshot(library,game_id)
     if value.get('config_version',0)!=library.setting('prices.config_version',0):return True
+    if library.setting('prices.offer_details',True) and value.get('provider')=='api' and value.get('state')=='ready' and not value.get('details_enabled'):return True
     try:return (datetime.now(timezone.utc)-datetime.fromisoformat(value['attempted_at'])).total_seconds()>=3600
     except (KeyError,ValueError,TypeError):return True
 
@@ -81,7 +82,7 @@ def default_provider(library):
         from .credentials import CredentialVault
         official=GgDealsApiProvider(CredentialVault())
         if official.enabled:
-            if library.setting('prices.offer_details',False):
+            if library.setting('prices.offer_details',True):
                 from .price_enrichment import OfferDetailsProvider
                 return OfferDetailsProvider(official,GgDealsProvider())
             return official
@@ -91,7 +92,7 @@ def default_provider(library):
 
 
 def set_offer_details(library,enabled):
-    if library.setting('prices.offer_details',False)!=enabled:
+    if library.setting('prices.offer_details',True)!=enabled:
         library.set_setting('prices.offer_details',enabled)
         invalidate_prices(library)
 

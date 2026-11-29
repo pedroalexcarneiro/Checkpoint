@@ -51,7 +51,7 @@ jobs:
         shell: pwsh
         run: |
           $env:CHECKPOINT_TEST_ROOT = Join-Path $env:RUNNER_TEMP 'checkpoint-ui-tests'
-          python -X faulthandler -m pytest tests -q -p no:cacheprovider --junitxml=.ci-results/pytest.xml
+          python scripts/run_windows_tests.py
           if ($LASTEXITCODE -ne 0) { throw 'Testes Windows falharam.' }
       - name: Build desktop with bundled brand assets
         shell: pwsh
@@ -68,6 +68,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Capturas Windows falharam.' }
           python scripts/package_ui_review.py work/ui-review release-assets
           if ($LASTEXITCODE -ne 0) { throw 'Empacotamento visual falhou.' }
+      - name: Render 0.1.41 interface with isolated fixtures
+        shell: pwsh
+        run: |
+          python scripts/render_0141_review.py work/ui-review-0141
+          if ($LASTEXITCODE -ne 0) { throw 'Capturas 0.1.41 falharam.' }
+      - name: Preserve 0.1.41 captures
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: checkpoint-windows-0141-captures
+          path: work/ui-review-0141/*.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve review artifacts without publishing a release
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

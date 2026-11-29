@@ -1,4 +1,28 @@
-# Estado atual — Checkpoint 0.1.40 publicada
+# Estado atual — Checkpoint 0.1.41 em teste; 0.1.40 publicada
+
+## 0.1.41 candidata de teste — 29/11/2026
+
+Branch `feat/0141-feed-perfil-memorias`, base publicada 0.1.40. Início em
+largura total, feed pessoal, perfil embutido com expansão circular/desfoque,
+avatar de 92 px no banner, Bio limitada e coleções por capas implementados.
+Memórias recupera referências únicas movidas para a pasta associada ao jogo;
+vídeos geram um quadro real via QtMultimedia. Voltar mantém a origem da ficha.
+Downloads compacto, pastas acima da fila, Configurações e emuladores revisados.
+Original riscado e preço atual ficam lado a lado. O complemento de descontos
+aceita o redirecionamento oficial por Steam ID, ativado por padrão quando não
+há preferência salva. Filtro de plataformas só aparece quando há alternativas
+presentes; consulta de preços ainda restrita a PC. Seletor de coleções com
+busca e ações separadas, editor com capas e filtro de jogos.
+
+O dono pediu **não lançar**: gerar/enviar apenas o ZIP de teste primeiro.
+Uma branch de revisão e o workflow Windows UI validation preparam o artefato;
+o publicador de releases e as tags permanecem preservados. Validações finais
+Linux/Windows e integridade do ZIP serão registradas aqui após conclusão.
+Histórico, referências aprovadas e preferências: [relatório completo](RELATORIO_CONTINUIDADE_CHECKPOINT.md)
+e [plano 0.1.41](PLANO_0141.md). A suíte Qt passou a isolar cada módulo em
+processo próprio após falhas nativas na sessão longa; nenhum caso é removido.
+
+## Última versão publicada: 0.1.40
 
 Pré-release 0.1.40 publicada em `242c731`, execução Windows 44962627890 aprovada.
 909 testes Linux e 909 Windows aprovados. Fonte, pacote extraído e atualizador

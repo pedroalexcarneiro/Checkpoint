@@ -16,9 +16,9 @@ def build_detail(window,game):
     draft=window.detail_diary.toPlainText() if getattr(window,'current_game',None)==game_id and hasattr(window,'detail_diary') else ''
     owned=window.library.is_owned(game_id)
     is_wish=bool(window.library.sql.execute('SELECT 1 FROM wishlist WHERE game_id=?',(game_id,)).fetchone())
-    return_page=2 if window.current_page==2 or (is_wish and not owned) else 1
-    back_title='Voltar aos desejos' if return_page==2 else 'Voltar à biblioteca'
-    window.current_game=game_id;window.current_page=return_page;window.header_widget.hide();window.heading.hide();window.search.hide();window.add_button.hide()
+    return_page=window.detail_origin
+    back_title={0:'Voltar ao início',1:'Voltar à biblioteca',2:'Voltar aos desejos',3:'Voltar às memórias',4:'Voltar às estatísticas',5:'Voltar às configurações'}[return_page]
+    window.current_game=game_id;window.current_page=return_page;window.header_widget.hide();window.heading.hide();window.add_button.hide()
     for control in window.view_buttons:control.hide()
     for index,nav in enumerate(window.nav_buttons):nav.setChecked(index==return_page)
     if hasattr(window,'detail_page'):

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.41 — candidata de teste, não publicada
+
+- Início em largura total com últimos jogos, resumo/ofertas de mesma altura abaixo e atividade pessoal real.
+- Perfil no topo direito, expansão circular, desfoque, banner com avatar de 92 px, Bio de 200 caracteres e capas de favoritos/Quero jogar. Confirmação horizontal ao sair sem salvar.
+- Busca e coleções na lateral, seletor próprio com busca, editor com capas e preservação de membros/IDs.
+- Referências de mídias movidas recuperadas sem perder legenda/data; miniaturas reais de vídeo por QtMultimedia. Ficha retorna à página de origem.
+- Downloads compacto, pastas acessíveis acima da fila, emuladores com ícone de executável e editor ao lado. Limpeza de Configurações.
+- Preço original riscado ao lado do atual, complemento de descontos por redirecionamento Steam e filtros somente por plataformas presentes.
+- Somente pacote de teste; nenhuma tag/release nova antes da avaliação do dono.
+
 ## 0.1.40 — estabilidade e revisão de interface
 
 - Memórias com carga progressiva, filtros por registros existentes e margem até a barra de rolagem.

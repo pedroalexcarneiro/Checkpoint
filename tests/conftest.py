@@ -34,3 +34,33 @@ def app():
     if font.exists(): QFontDatabase.addApplicationFont(str(font))
     application.setStyle('Fusion'); application.setStyleSheet(DARK)
     yield application
+
+
+@pytest.fixture(autouse=True)
+def dispose_test_widgets_while_application_is_alive(request):
+    """Qt deve destruir os widgets antes da coleta final do QApplication."""
+    yield
+    if 'app' not in request.fixturenames:
+        return
+    from PySide6.QtCore import QCoreApplication,QEvent,QThread
+    from PySide6.QtWidgets import QApplication
+    from shiboken6 import isValid
+    application=QApplication.instance()
+    if application is None:
+        return
+    # Arte e leitores usam somente fixtures locais, mas podem terminar depois
+    # da última asserção. Não destruir QThread/raster ativo na limpeza do teste.
+    import sys
+    module=sys.modules.get('checkpoint.artwork_cache')
+    pool=getattr(module,'_pool',None)
+    if pool is not None:
+        assert pool.waitForDone(5000),'Raster de teste não terminou.'
+    widgets=list(application.topLevelWidgets())
+    for widget in widgets:
+        if not isValid(widget):
+            continue
+        for job in widget.findChildren(QThread):
+            assert not job.isRunning() or job.wait(5000),'Trabalho de teste não terminou.'
+        widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
+    application.processEvents()

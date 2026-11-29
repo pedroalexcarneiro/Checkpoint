@@ -1,33 +1,48 @@
 import json
 from pathlib import Path
-from PySide6.QtWidgets import (QDialog,QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLineEdit,QPushButton,QListWidget,QFileDialog,QMessageBox)
+from PySide6.QtWidgets import (QDialog,QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLineEdit,QPushButton,QListWidget,QListWidgetItem,QFileIconProvider,QFileDialog,QMessageBox)
 from .ui_components import text,action
+from PySide6.QtCore import QFileInfo,QSize,Qt
+from .design_system import CardSurface,AdaptiveColumns
 
 class EmulatorProfiles(QWidget):
     def __init__(self,library,parent=None):
         super().__init__(parent); self.library=library; self.rows=[]; self.selected_id=None
         self.setObjectName('emulatorProfiles')
         layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0);layout.setSpacing(12)
-        toolbar=QHBoxLayout();toolbar.addStretch();toolbar.addWidget(action('Novo perfil',self.reset));layout.addLayout(toolbar)
-        self.list=QListWidget();self.list.setAccessibleName('Perfis de emuladores');self.list.setMinimumHeight(120);self.list.setMaximumHeight(220)
-        layout.addWidget(self.list); self.list.currentRowChanged.connect(self.select)
-        self.state=text('','muted');layout.addWidget(self.state)
-        form=QFormLayout(); self.name=QLineEdit(); self.platform=QLineEdit(); self.executable=QLineEdit(); self.arguments=QLineEdit('["{rom}"]'); self.extensions=QLineEdit()
+        profiles=CardSurface();profiles_layout=QVBoxLayout(profiles);profiles_layout.setContentsMargins(18,18,18,18);profiles_layout.setSpacing(12)
+        toolbar=QHBoxLayout();toolbar.addWidget(text('Perfis','sectionTitle'));toolbar.addStretch();toolbar.addWidget(action('Novo perfil',self.reset));profiles_layout.addLayout(toolbar)
+        self.list=QListWidget();self.list.setAccessibleName('Perfis de emuladores');self.list.setMinimumHeight(280);self.list.setMaximumHeight(420)
+        self.list.setIconSize(QSize(36,36));self.list.setSpacing(5)
+        profiles_layout.addWidget(self.list,1); self.list.currentRowChanged.connect(self.select)
+        self.state=text('','muted');profiles_layout.addWidget(self.state)
+        editor=CardSurface();editor_layout=QVBoxLayout(editor);editor_layout.setContentsMargins(20,20,20,20)
+        editor_layout.addWidget(text('Configuração do perfil','cardTitle'))
+        form=QFormLayout();form.setHorizontalSpacing(18);form.setVerticalSpacing(12)
+        self.name=QLineEdit(); self.platform=QLineEdit(); self.executable=QLineEdit(); self.arguments=QLineEdit('["{rom}"]'); self.extensions=QLineEdit()
         executable_row=QHBoxLayout();executable_row.setSpacing(10);executable_row.addWidget(self.executable,1);executable_row.addWidget(action('Escolher executável',self.choose))
         for title,widget in [('Nome',self.name),('Plataforma',self.platform),('Executável',executable_row),('Argumentos (lista JSON)',self.arguments),('Extensões separadas por vírgula',self.extensions)]: form.addRow(title,widget)
-        layout.addLayout(form)
+        editor_layout.addLayout(form)
+        self.name.setPlaceholderText('Nome do emulador');self.platform.setPlaceholderText('Plataforma')
+        self.extensions.setPlaceholderText('.nds, .gba…')
         actions=QHBoxLayout();actions.setSpacing(12);actions.addStretch()
         self.remove_button=action('Remover perfil',self.remove);self.remove_button.setEnabled(False);actions.addWidget(self.remove_button)
         actions.addWidget(action('Salvar perfil',self.save,True))
-        layout.addLayout(actions); self.refresh()
+        editor_layout.addLayout(actions)
+        layout.addWidget(AdaptiveColumns(profiles,editor,(2,3),breakpoint=780)); self.refresh()
 
     def refresh(self):
         self.rows=[dict(r) for r in self.library.sql.execute('SELECT p.*,e.name,e.executable FROM emulator_profiles p JOIN emulators e ON e.id=p.emulator_id')]
         self.list.clear()
         for row in self.rows:
             missing=not Path(row['executable']).is_file()
-            self.list.addItem(row['name']+' · '+row['platform']+(' · Executável ausente' if missing else ''))
-            self.list.item(self.list.count()-1).setToolTip(row['executable'])
+            item=QListWidgetItem(row['name']+'\n'+row['platform']+(' · Executável ausente' if missing else ''))
+            item.setSizeHint(QSize(0,66))
+            from .icons import lucide_icon
+            from .design_system import colors
+            icon=QFileIconProvider().icon(QFileInfo(row['executable'])) if not missing else lucide_icon('library',colors()['muted'],36)
+            item.setIcon(icon);item.setToolTip(row['executable'])
+            self.list.addItem(item)
         self.state.setText('' if self.rows else 'Nenhum perfil. Escolha Novo perfil para configurar um emulador.')
     def select(self,index):
         if index<0: return

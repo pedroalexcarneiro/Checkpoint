@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QWidget
 from checkpoint.home_components import GameStrip, LastPlayedBanner, MemoryCarousel
 from checkpoint.design_system import ArtworkButton
 from test_bugs_0134 import ui, sample
+from test_home_layout_0137 import standalone_carousel
 
 
 def settle(app):
@@ -39,7 +40,7 @@ def test_memories_keep_standard_width_and_no_synthetic_dark_padding(ui, app, fol
         window.library.add_media(identity,copy,'Imagem de teste')
     for size in ((1280,800),(1920,1080)):
         window.resize(*size);window.navigate(0);settle(app)
-        carousel=window.pages[0].findChild(MemoryCarousel)
+        carousel=standalone_carousel(window,app)
         frames=carousel.findChildren(QWidget,'homeMemoryCard')
         assert len(frames)==2 and all(f.width()<=300 for f in frames)
         assert all(a.geometry().right()+12<b.geometry().left() for a,b in zip(frames,frames[1:]))
@@ -68,6 +69,6 @@ def test_memory_cards_stay_visible_and_separate_after_resizing(ui,app):
         for width in (1280,1920,1000,1280):
             window.resize(width,800);settle(app)
             assert window.width()==width
-            carousel=window.pages[0].findChild(MemoryCarousel)
+            carousel=standalone_carousel(window,app)
             assert all(card.isVisibleTo(carousel) for card in carousel.cards)
             assert all(a.geometry().right()+12<b.geometry().left() for a,b in zip(carousel.cards,carousel.cards[1:]))

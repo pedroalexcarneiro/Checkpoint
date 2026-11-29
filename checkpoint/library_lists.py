@@ -48,15 +48,16 @@ def manage_lists(window,selected=None,*,create=False):
 
     lists=LibraryLists(window.library)
     dialog=prepare_dialog(QDialog(window))
-    dialog.setWindowTitle('Listas da Biblioteca');dialog.resize(640,524)
-    layout=QVBoxLayout(dialog)
-    dialog_heading(layout,'Listas da Biblioteca',name='library')
+    dialog.setWindowTitle('Coleções da biblioteca');dialog.resize(720,640)
+    layout=QVBoxLayout(dialog);layout.setContentsMargins(24,24,24,24);layout.setSpacing(14)
+    dialog_heading(layout,'Coleções da biblioteca',name='library')
     fields=QFormLayout()
     selection=QComboBox();selection.setAccessibleName('Lista da Biblioteca');fields.addRow('Lista',selection)
     name=QLineEdit();name.setAccessibleName('Nome da lista')
     name.setMaxLength(88);fields.addRow('Nome',name)
     layout.addLayout(fields)
-    layout.addWidget(text('Jogos','cardTitle'))
+    games_heading=text('Jogos','cardTitle');layout.addWidget(games_heading)
+    search=QLineEdit();search.setPlaceholderText('Buscar jogos para esta coleção');search.setClearButtonEnabled(True);layout.addWidget(search)
     games=QListWidget();games.setAccessibleName('Jogos da lista');layout.addWidget(games,1)
     cache=ArtworkCache(4*1024*1024,asynchronous=True,parent=games)
     cache.setObjectName('listPickerLogoCache');cache.ready.connect(games.viewport().update)
@@ -65,20 +66,29 @@ def manage_lists(window,selected=None,*,create=False):
     class GameLogoDelegate(QStyledItemDelegate):
         def initStyleOption(self,option,index):
             super().initStyleOption(option,index)
-            logo=cache.load(index.data(Qt.UserRole+1),64,30,trim=True)
+            is_cover=index.data(Qt.UserRole+2)
+            logo=cache.load(index.data(Qt.UserRole+1),40 if is_cover else 64,60 if is_cover else 30,trim=not is_cover)
             option.icon=fallback if logo.isNull() else QIcon(logo)
-            option.decorationSize=QSize(64,30)
+            option.decorationSize=QSize(40,60) if is_cover else QSize(64,30)
             option.features|=QStyleOptionViewItem.HasDecoration
 
     games.setItemDelegate(GameLogoDelegate(games));games.setUniformItemSizes(True)
     status=text('','muted');layout.addWidget(status)
     for game in window.library.owned_games():
         item=QListWidgetItem(game['title']);item.setData(Qt.UserRole,game['id'])
-        item.setData(Qt.UserRole+1,game['logo'])
-        item.setSizeHint(QSize(0,44))
+        item.setData(Qt.UserRole+1,game.get('cover') or game['logo']);item.setData(Qt.UserRole+2,bool(game.get('cover')))
+        item.setSizeHint(QSize(0,68))
         if game['platform']:item.setToolTip(game['platform'])
         item.setFlags(item.flags()|Qt.ItemIsUserCheckable);item.setCheckState(Qt.Unchecked)
         games.addItem(item)
+    def filter_games(value):
+        for index in range(games.count()):
+            item=games.item(index);item.setHidden(value.casefold() not in item.text().casefold())
+    search.textChanged.connect(filter_games)
+    def update_count(*args):
+        selected_count=sum(games.item(index).checkState()==Qt.Checked for index in range(games.count()))
+        games_heading.setText('Jogos · '+str(selected_count)+' selecionados')
+    games.itemChanged.connect(update_count)
     last_selection=selected
 
     def load_selection():
@@ -89,7 +99,7 @@ def manage_lists(window,selected=None,*,create=False):
             item=games.item(index)
             item.setCheckState(Qt.Checked if item.data(Qt.UserRole) in members else Qt.Unchecked)
         remove_button.setEnabled(bool(row))
-        status.clear()
+        status.clear();update_count()
 
     def populate(identity):
         selection.blockSignals(True);selection.clear();selection.addItem('Nova lista',None)
