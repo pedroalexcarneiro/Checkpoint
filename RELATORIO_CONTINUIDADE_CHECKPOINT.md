@@ -1,5 +1,33 @@
 # Checkpoint — relatório de continuidade para uma nova conversa
 
+A versão de teste 0.1.41 foi rejeitada pelo dono. A revisão 0.1.42 corrige
+o cálculo das abas apontado no log, redimensiona o cadastro, adiciona busca
+digitável em Memórias, retoma a composição do feed aprovada e permite renovar
+preços e descontos sem depender do cache/tooltip. **Não houve lançamento.**
+Histórico e validações: [revisão após feedback](REVISAO_0141_FEEDBACK.md).
+
+## Validação da candidata 0.1.42 — 30/11/2026
+
+Código do executável: `1c3246c7ad2c49566b111e8b35d85ec320b9dbe8`.
+[Workflow de revisão 46345044048](https://github.com/pedroalexcarneiro/Checkpoint/actions/runs/46345044048)
+concluído com sucesso, sem publicar release. **932 testes Linux em 137,29 s**;
+JUnit Windows conferido: **932 testes, zero falhas, erros ou skips**.
+Relatórios baixados e conferidos contra o digest dos artefatos do GitHub.
+
+O fluxo com backend Windows nativo completou 24 etapas em escala 100% e outras
+24 em 150%: duas fichas, quatro abas, três tamanhos de janela. Sem erros, SQLite
+íntegro; maiores alturas calculadas de 3537 e 4070 px, respectivamente. São
+massas sintéticas explícitas, não a biblioteca ou os arquivos pessoais do dono.
+Fonte e executável extraído aprovaram seis páginas, cadastro com auxiliar,
+abertura de ficha, atualizador, integridade SQLite e abertura/fechamento nativo.
+A validação de múltiplos DPI do fluxo completo da ficha foi feita no fonte;
+o executável extraído abriu ficha no smoke e teve inicialização nativa própria.
+
+Esta é uma **versão para teste**, com revisão visual e confirmação na instalação
+do dono ainda pendentes. Não publicar release/tag nem atualizar main. O pacote
+não deve ser apresentado como aprovação final do produto ou dos dados pessoais.
+
+
 **Atualizado em 29/11/2026.** Este documento reúne o histórico disponível no projeto e nesta conversa, as preferências do dono sobre o Checkpoint, as decisões que ainda valem, a arquitetura, os incidentes, as verificações e as pendências. Os planos, changelogs e relatórios referenciados preservam os pormenores e a evidência de cada rodada. Quando dois registros discordarem, conferir a decisão mais recente e o código da versão em questão.
 
 ## Rodada atual: 0.1.41 — decisões de 29/11/2026
@@ -197,3 +225,29 @@ o binário corresponde ao código c1be3dc indicado acima.
 Integrações autenticadas pessoais, jogos reais, monitores/DPIs e consentimento
 UAC permanecem fora da comprovação automatizada. Não confundir esta entrega
 concluída com aprovação de publicação.
+
+### Pacote de teste conferido e enviado — 30/11/2026
+
+Arquivo: `Checkpoint-0.1.42-teste-windows-x64.zip`, **95,193,239 bytes**.
+SHA-256: `9911d42660127a33db4ef308bc65c2d36e64f12c77cd96af366ede62442e2d9f`.
+ZIP CRC aprovado; executável Windows x64 e QtMultimedia confirmados. Artefato
+GitHub 15343708324, código do binário `1c3246c7ad2c49566b111e8b35d85ec320b9dbe8`. O artefato
+intermediário e2afc84 foi cancelado e não é a entrega ao dono.
+
+Somente este ZIP foi enviado ao serviço temporário tmpfiles.org. O fluxo normal
+da página de download foi executado de ponta a ponta, e o arquivo baixado tem
+mesmo tamanho e SHA-256. O link dura aproximadamente uma hora e é enviado
+somente no chat. A cópia local antiga do ZIP 0.1.41 foi removida para liberar
+espaço de preparação; o artefato original continua no GitHub.
+
+Extrair em pasta nova e abrir Checkpoint.exe. Em Desejos, Atualizar preços refaz
+a consulta sem depender da idade do cache; se a fonte não confirmar o original,
+o cartão informa o estado e não inventa percentual. A confirmação na rede/cache
+pessoais e a aprovação visual do dono continuam pendentes. Nenhum banco pessoal
+foi aberto neste trabalho. Sem release/tag/main. Documentação final é posterior
+ao commit do executável e não altera os bytes deste pacote.
+
+Evidências pequenas versionadas em evidence/ui-0.1.42; testes e smokes completos
+no workflow de revisão 46345044048. JUnit Windows: 932, zero falhas/erros/skips.
+Linux: 932 em 137,29 s. A suíte e os dois ensaios nativos não substituem a revisão
+visual do dono nem a execução com seus arquivos reais.

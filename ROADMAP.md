@@ -1,5 +1,14 @@
 # Próximos passos
 
+## 0.1.42 — avaliação do pacote de teste
+
+Cálculo das abas corrigido após log; revisão de composição/cadastro, pesquisa
+em Memórias e atualização explícita de preços incluídos. 932 testes Linux e
+Windows, smokes do ZIP e fluxo de ficha em backend windows com DPI 100/150%
+aprovados. ZIP de teste conferido para envio por link temporário. Aguardar
+feedback visual e execução pessoal; não publicar release/tag nem atualizar main.
+
+
 ## 0.1.41 — revisão antes de lançamento
 
 Implementação da nova composição, perfil e correções locais concluída; fechar

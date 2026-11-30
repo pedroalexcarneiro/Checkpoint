@@ -1,0 +1,11 @@
+{
+  "version": "0.1.42",
+  "file": "Checkpoint-0.1.42-teste-windows-x64.zip",
+  "bytes": 95193239,
+  "sha256": "9911d42660127a33db4ef308bc65c2d36e64f12c77cd96af366ede62442e2d9f",
+  "source_commit": "1c3246c7ad2c49566b111e8b35d85ec320b9dbe8",
+  "windows_run": 46345044048,
+  "zip_crc": "ok",
+  "executable": "Windows x64 PE",
+  "qt_multimedia": true
+}

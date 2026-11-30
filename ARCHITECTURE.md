@@ -1,5 +1,18 @@
 # Arquitetura
 
+## Revisão 0.1.42
+
+CurrentPageTabs mede o layout ativo com guarda de reentrada compartilhada por
+sizeHint, minimumSizeHint e heightForWidth; a reentrada retorna QSize estável.
+AddDialogGeometry limita somente a apresentação do cadastro à janela e à tela.
+ActivityFeed compõe até oito memórias em cards e até cinco sessões na coluna
+lateral, derivadas da biblioteca real. O resumo semanal mostra dois indicadores.
+MemoryBrowser oferece completar nomes por trecho, sem inserir jogos no seletor.
+RefreshPricesButton invalida a validade temporal e usa PriceQueue; state_changed
+permite indicar trabalho sem depender de hover. Cotações anteriores são
+preservadas até uma consulta confirmada. Schema 4 e serviços protegidos mantidos.
+
+
 ## Candidata 0.1.41
 
 `ProfilePanel` é QDialog com flags Widget, filho da área cliente. Não cria outra

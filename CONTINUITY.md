@@ -1,5 +1,32 @@
 # Continuidade do Checkpoint
 
+**Entrega atual: 0.1.42 de teste**, código 1c3246c; 932 testes Linux e
+Windows, ficha nativa em 100/150%, ZIP e download temporário conferidos.
+Nenhuma release/tag/main. Avaliação visual/pessoal pendente.
+Detalhes: [revisão e pacote](REVISAO_0141_FEEDBACK.md).
+
+## Validação da candidata 0.1.42 — 30/11/2026
+
+Código do executável: `1c3246c7ad2c49566b111e8b35d85ec320b9dbe8`.
+[Workflow de revisão 46345044048](https://github.com/pedroalexcarneiro/Checkpoint/actions/runs/46345044048)
+concluído com sucesso, sem publicar release. **932 testes Linux em 137,29 s**;
+JUnit Windows conferido: **932 testes, zero falhas, erros ou skips**.
+Relatórios baixados e conferidos contra o digest dos artefatos do GitHub.
+
+O fluxo com backend Windows nativo completou 24 etapas em escala 100% e outras
+24 em 150%: duas fichas, quatro abas, três tamanhos de janela. Sem erros, SQLite
+íntegro; maiores alturas calculadas de 3537 e 4070 px, respectivamente. São
+massas sintéticas explícitas, não a biblioteca ou os arquivos pessoais do dono.
+Fonte e executável extraído aprovaram seis páginas, cadastro com auxiliar,
+abertura de ficha, atualizador, integridade SQLite e abertura/fechamento nativo.
+A validação de múltiplos DPI do fluxo completo da ficha foi feita no fonte;
+o executável extraído abriu ficha no smoke e teve inicialização nativa própria.
+
+Esta é uma **versão para teste**, com revisão visual e confirmação na instalação
+do dono ainda pendentes. Não publicar release/tag nem atualizar main. O pacote
+não deve ser apresentado como aprovação final do produto ou dos dados pessoais.
+
+
 Candidata **0.1.42**: log recebido identificou stack overflow no cálculo das
 abas da ficha. Proteção de reentrada implementada; 16 testes direcionados e
 24 etapas do ensaio Linux passaram. Suíte integral/Linux e revisão Windows

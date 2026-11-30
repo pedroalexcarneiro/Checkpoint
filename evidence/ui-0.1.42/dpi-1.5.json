@@ -1,0 +1,9 @@
+{
+  "fixtures": true,
+  "qt_platform": "windows",
+  "scale_factor": "1.5",
+  "steps": 24,
+  "maximum_hint": 4070,
+  "sqlite": "ok",
+  "errors": []
+}

@@ -106,3 +106,50 @@ O código anterior da proteção de abas aprovou 930 testes Linux em 135,26 s.
 A suíte integral desta candidata com atualização explícita de preços será
 registrada após conclusão. O build de teste deve incluir ambos os ajustes;
 não entregar o artefato intermediário apenas com a correção da ficha.
+
+## Validação da candidata 0.1.42 — 30/11/2026
+
+Código do executável: `1c3246c7ad2c49566b111e8b35d85ec320b9dbe8`.
+[Workflow de revisão 46345044048](https://github.com/pedroalexcarneiro/Checkpoint/actions/runs/46345044048)
+concluído com sucesso, sem publicar release. **932 testes Linux em 137,29 s**;
+JUnit Windows conferido: **932 testes, zero falhas, erros ou skips**.
+Relatórios baixados e conferidos contra o digest dos artefatos do GitHub.
+
+O fluxo com backend Windows nativo completou 24 etapas em escala 100% e outras
+24 em 150%: duas fichas, quatro abas, três tamanhos de janela. Sem erros, SQLite
+íntegro; maiores alturas calculadas de 3537 e 4070 px, respectivamente. São
+massas sintéticas explícitas, não a biblioteca ou os arquivos pessoais do dono.
+Fonte e executável extraído aprovaram seis páginas, cadastro com auxiliar,
+abertura de ficha, atualizador, integridade SQLite e abertura/fechamento nativo.
+A validação de múltiplos DPI do fluxo completo da ficha foi feita no fonte;
+o executável extraído abriu ficha no smoke e teve inicialização nativa própria.
+
+Esta é uma **versão para teste**, com revisão visual e confirmação na instalação
+do dono ainda pendentes. Não publicar release/tag nem atualizar main. O pacote
+não deve ser apresentado como aprovação final do produto ou dos dados pessoais.
+
+### Pacote de teste conferido e enviado — 30/11/2026
+
+Arquivo: `Checkpoint-0.1.42-teste-windows-x64.zip`, **95,193,239 bytes**.
+SHA-256: `9911d42660127a33db4ef308bc65c2d36e64f12c77cd96af366ede62442e2d9f`.
+ZIP CRC aprovado; executável Windows x64 e QtMultimedia confirmados. Artefato
+GitHub 15343708324, código do binário `1c3246c7ad2c49566b111e8b35d85ec320b9dbe8`. O artefato
+intermediário e2afc84 foi cancelado e não é a entrega ao dono.
+
+Somente este ZIP foi enviado ao serviço temporário tmpfiles.org. O fluxo normal
+da página de download foi executado de ponta a ponta, e o arquivo baixado tem
+mesmo tamanho e SHA-256. O link dura aproximadamente uma hora e é enviado
+somente no chat. A cópia local antiga do ZIP 0.1.41 foi removida para liberar
+espaço de preparação; o artefato original continua no GitHub.
+
+Extrair em pasta nova e abrir Checkpoint.exe. Em Desejos, Atualizar preços refaz
+a consulta sem depender da idade do cache; se a fonte não confirmar o original,
+o cartão informa o estado e não inventa percentual. A confirmação na rede/cache
+pessoais e a aprovação visual do dono continuam pendentes. Nenhum banco pessoal
+foi aberto neste trabalho. Sem release/tag/main. Documentação final é posterior
+ao commit do executável e não altera os bytes deste pacote.
+
+Evidências pequenas versionadas em evidence/ui-0.1.42; testes e smokes completos
+no workflow de revisão 46345044048. JUnit Windows: 932, zero falhas/erros/skips.
+Linux: 932 em 137,29 s. A suíte e os dois ensaios nativos não substituem a revisão
+visual do dono nem a execução com seus arquivos reais.
