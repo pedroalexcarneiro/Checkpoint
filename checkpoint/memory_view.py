@@ -1,7 +1,7 @@
 """Página persistente de Memórias, abas preguiçosas e cards sob demanda."""
 from datetime import datetime, timedelta, timezone
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QTabWidget
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QTabWidget, QCompleter
 from .design_system import page_scroll, empty_state
 from .home_data import recent_memories
 from .memory_artwork import memory_cache
@@ -29,6 +29,13 @@ class MemoryBrowser(QWidget):
         self.game_filter = QComboBox()
         self.game_filter.setObjectName('memoryGameFilter')
         self.game_filter.setAccessibleName('Jogo das memórias')
+        self.game_filter.setEditable(True)
+        self.game_filter.setInsertPolicy(QComboBox.NoInsert)
+        self.game_filter.lineEdit().setPlaceholderText('Buscar jogo nas memórias…')
+        self.game_filter.lineEdit().setClearButtonEnabled(True)
+        self.game_filter.completer().setCompletionMode(QCompleter.PopupCompletion)
+        self.game_filter.completer().setFilterMode(Qt.MatchContains)
+        self.game_filter.completer().setCaseSensitivity(Qt.CaseInsensitive)
         self.period = QComboBox()
         self.period.setObjectName('memoryPeriodFilter')
         self.period.setAccessibleName('Período das memórias')

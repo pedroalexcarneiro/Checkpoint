@@ -30,7 +30,7 @@ def test_home_has_reference_hero_cta_and_personal_sections(library,app):
     assert cta.text()=='Continuar'
     assert not any(button.text()=='Ver histórico' for button in window.pages[0].findChildren(QPushButton))
     labels=[label.text() for label in window.pages[0].findChildren(QLabel)]
-    assert 'Últimos jogos jogados' in labels and 'Resumo da semana' in labels and 'Atividade recente' in labels
+    assert 'Últimos jogos jogados' in labels and 'Resumo da semana' in labels and 'Sua atividade' in labels
     from unittest.mock import patch
     with patch.object(window,'edit_game') as setup:
         cta.click();setup.assert_called_once_with(identity)

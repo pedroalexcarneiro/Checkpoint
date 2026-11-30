@@ -39,14 +39,14 @@ def build_home(window):
     layout.addWidget(left)
     panels=QWidget();panels_row=QHBoxLayout(panels);panels_row.setContentsMargins(0,0,0,0);panels_row.setSpacing(16)
     frame,inside=section('Resumo da semana');frame.setObjectName('homeWeekSummary')
-    inside.setSpacing(18)
+    inside.setSpacing(12)
     summary=week_summary(window.library)
     metrics=QHBoxLayout();metrics.setSpacing(24)
     for title,value in [('Tempo jogado',format_time(summary['seconds'])),('Sessões',str(summary['sessions']))]:
-        metric=QVBoxLayout();value_label=text(value,'title');value_label.setObjectName('homeWeekValue');metric.addWidget(value_label);metric.addWidget(text(title,'caption'));metrics.addLayout(metric,1)
+        metric=QVBoxLayout();value_label=text(value,'title');value_label.setObjectName('homeWeekValue');metric.setSpacing(4);metric.addWidget(value_label);metric.addWidget(text(title,'caption'));metrics.addLayout(metric,1)
     inside.addLayout(metrics)
-    from .activity_feed import WeekBars,ActivityFeed
-    inside.addWidget(WeekBars(summary));inside.addWidget(text(str(summary['started_games'])+' jogos iniciados','caption'));inside.addStretch()
+    from .activity_feed import ActivityFeed
+    inside.addStretch()
     frame.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding);panels_row.addWidget(frame,1)
     frame,inside=section('Ofertas',lambda:window.navigate(2),'Explorar desejos');frame.setObjectName('homeWishOffers')
     offers=wish_offers(window.library)

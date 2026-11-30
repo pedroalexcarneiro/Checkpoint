@@ -1,5 +1,40 @@
 # Estado atual — Checkpoint 0.1.41 em teste; 0.1.40 publicada
 
+Revisão local após feedback: **928 testes Linux aprovados (135,97 s)**.
+Cadastro, busca digitável e composição em revisão; crash do Zelda, descontos
+pessoais e validação Windows ainda pendentes. Nenhum novo ZIP/release.
+Detalhes: [revisão de feedback](REVISAO_0141_FEEDBACK.md).
+
+## Revisão reaberta após teste do dono — 29/11/2026
+
+A entrega 0.1.41 **não foi aprovada**. O dono relatou crash ao clicar no jogo
+Zelda para abrir a ficha, perfil com sobreposições, cadastro maior que a janela,
+descontos ainda ausentes e rejeitou o feed e o resumo semanal entregues.
+Os testes anteriores não comprovavam fidelidade visual nem ausência desse crash.
+Não publicar release, tag ou atualizar main. Não declarar esta revisão concluída.
+
+O primeiro vídeo recortado foi acessível (55,19 s; 30.727.748 bytes); o segundo
+recorte e os dois vídeos anteriores ultrapassaram 32 MiB. Frames do vídeo foram
+vistos: lista de atividades excessivamente larga, miniaturas pequenas e muito
+espaço vazio; troca de coleções no perfil deixa conteúdo antigo visível.
+Capturas e vídeo do dono são privados e não devem entrar no repositório.
+
+Trabalho local nesta revisão: cadastro limitado à geometria da janela com ações
+acessíveis; busca digitável por parte do nome em Memórias; restauração do estilo
+dos valores semanais e remoção do gráfico que não pertence à referência aprovada;
+publicações de memórias com avatar e coluna compacta de sessões conforme o HTML
+aprovado `docs/references/checkpoint-perfil-aprovado.html`. Widgets antigos do
+perfil são ocultos antes da exclusão adiada. Conferência visual Linux com dados
+sintéticos é intermediária, não homologação Windows nem aprovação do dono.
+
+**Pendentes:** diagnosticar crash da ficha a partir de `native-crash.log`;
+identificar por que a lista pessoal não recebe desconto; revisar perfil, composição
+com dados reais e homologar o novo pacote no Windows antes de enviar.
+Consulta pública Persona 5 Royal por Steam ID 1687950 confirmou 24990/5990/76%
+na oferta Nuuvem, mas isso não comprova a atualização do cache pessoal. OMORI
+retornou oferta sem original confirmado; não inventar preço anterior ou percentual.
+
+
 
 ## Entrega final de teste conferida — 29/11/2026
 

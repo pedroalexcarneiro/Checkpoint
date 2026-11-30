@@ -25,7 +25,7 @@ def test_advanced_options_leave_preview_and_actions_in_order(library,app):
     from PySide6.QtWidgets import QScrollArea
     dialog=GameDialog(library=library)
     assert dialog.width()==680
-    assert dialog.height()==min(840,dialog.screen().availableGeometry().height())
+    assert dialog.height()==580
     assert dialog.quick_add.preview.height()==172
     dialog.resize(680,600);dialog.show()
     quick=dialog.quick_add
@@ -49,3 +49,21 @@ def test_advanced_options_leave_preview_and_actions_in_order(library,app):
         assert scroll.isVisible()
     finally:
         dialog.reject();dialog.deleteLater()
+
+
+def test_add_dialog_stays_inside_window_when_search_and_options_expand(library,app):
+    from PySide6.QtCore import QPoint,QRect
+    from PySide6.QtWidgets import QWidget
+    host=QWidget();host.resize(960,640);host.show();app.processEvents()
+    dialog=GameDialog(host,library=library);dialog.show()
+    try:
+        for expanded in (False,True):
+            dialog.quick_add.advanced.setChecked(expanded)
+            dialog.quick_add.results.show()
+            for _ in range(6):app.processEvents()
+            bounds=QRect(host.mapToGlobal(QPoint()),host.size())
+            assert bounds.contains(dialog.frameGeometry())
+            for control in (dialog.quick_add.save,dialog.quick_add.cancel):
+                assert control.isVisible()
+                assert dialog.rect().contains(QRect(control.mapTo(dialog,QPoint()),control.size()))
+    finally:dialog.reject();host.close()

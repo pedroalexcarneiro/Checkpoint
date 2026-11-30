@@ -234,7 +234,9 @@ class ProfilePanel(QDialog):
             if grid is None:grid=QGridLayout(holder);grid.setContentsMargins(0,0,0,0);grid.setSpacing(12)
             while grid.count():
                 item=grid.takeAt(0)
-                if item.widget():item.widget().deleteLater()
+                if item.widget():
+                    item.widget().hide()
+                    item.widget().deleteLater()
             games=[self.draft[key]] if key=='favorite' and self.draft[key] else [] if key=='favorite' else self.draft[key]
             add.setEnabled(key=='favorite' or len(games)<limit)
             for index,game in enumerate(games):

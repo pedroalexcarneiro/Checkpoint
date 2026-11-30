@@ -124,7 +124,7 @@ QWidget#root {{ background: {surfaces['background']}; }}
 QWidget#windowControls {{ background: {c['background']}; }}
 QWidget#sidebar {{ background: {surfaces['sidebar']}; border-right: 1px solid {blend(c['border'],c['background'],.42)}; }}
 QFrame#sidebarDivider {{ background: {c['border']}; border: none; max-height: 1px; }}
-QLabel#title, QLabel#pageTitle {{ font-size: {TYPE['title']}px; font-weight: 600; }}
+QLabel#title, QLabel#pageTitle, QLabel#homeWeekValue {{ font-size: {TYPE['title']}px; font-weight: 600; }}
 QLabel#sectionTitle {{ font-size: {TYPE['section']}px; font-weight: 600; }}
 QLabel#cardTitle {{ font-size: {TYPE['card']}px; font-weight: 600; }}
 QLabel#priceDiscount {{ color: {c['accent']}; font-size: {TYPE['card']}px; font-weight: 600; }}

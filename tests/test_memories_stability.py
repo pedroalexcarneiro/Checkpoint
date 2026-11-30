@@ -132,3 +132,23 @@ def test_game_selector_contains_only_games_with_memories_and_refreshes(ui, app, 
         window.library.sql.execute('DELETE FROM diary_entries WHERE game_id=?', (diary_game,))
     window.memories()
     assert {selector.itemData(index) for index in range(selector.count())} == {None, media_game}
+
+
+def test_memory_game_search_matches_middle_of_title_without_creating_games(ui,app):
+    window,_=ui
+    target=window.library.save_game({'title':'The Legend of Zelda: Ocarina of Time'})
+    other=window.library.save_game({'title':'Honkai: Star Rail'})
+    window.library.add_diary(target,'Uma memória')
+    window.library.add_diary(other,'Outra memória')
+    window.navigate(3);app.processEvents()
+    browser=window.memory_browser;selector=browser.game_filter
+    count=selector.count()
+    selector.lineEdit().setText('zelda')
+    selector.completer().setCompletionPrefix('zelda')
+    assert selector.completer().completionCount()==1
+    assert selector.completer().currentCompletion()=='The Legend of Zelda: Ocarina of Time'
+    selector.setCurrentIndex(selector.findData(target));app.processEvents()
+    assert {r['game_id'] for r in browser.selected(browser.states[0])}=={target}
+    assert selector.count()==count
+    selector.setCurrentIndex(0);app.processEvents()
+    assert {r['game_id'] for r in browser.selected(browser.states[0])}=={target,other}
