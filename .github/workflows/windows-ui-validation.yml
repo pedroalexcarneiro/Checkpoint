@@ -53,6 +53,18 @@ jobs:
           $env:CHECKPOINT_TEST_ROOT = Join-Path $env:RUNNER_TEMP 'checkpoint-ui-tests'
           python scripts/run_windows_tests.py
           if ($LASTEXITCODE -ne 0) { throw 'Testes Windows falharam.' }
+      - name: Exercise detail tabs on native Windows at multiple DPI
+        shell: pwsh
+        run: |
+          foreach ($scale in @('1', '1.5')) {
+            $env:QT_SCALE_FACTOR = $scale
+            $detailRoot = Join-Path $env:RUNNER_TEMP "checkpoint-detail-native-$scale"
+            python scripts/check_detail_layout.py $detailRoot --platform windows
+            if ($LASTEXITCODE -ne 0) { throw "Ficha nativa falhou no DPI $scale." }
+            New-Item -ItemType Directory -Force .ci-results/detail-native | Out-Null
+            Copy-Item "$detailRoot/detail-layout.json" ".ci-results/detail-native/dpi-$scale.json"
+          }
+          Remove-Item Env:QT_SCALE_FACTOR
       - name: Build desktop with bundled brand assets
         shell: pwsh
         run: ./scripts/build.ps1 -Python (Get-Command python).Source
@@ -93,5 +105,13 @@ jobs:
         with:
           name: checkpoint-windows-ui-tests
           path: .ci-results/pytest.xml
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Preserve native detail validation
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: checkpoint-native-detail-tests
+          path: .ci-results/detail-native/*.json
           if-no-files-found: ignore
           retention-days: 14

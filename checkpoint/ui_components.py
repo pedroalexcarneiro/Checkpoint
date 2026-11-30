@@ -209,27 +209,40 @@ class ClickTabBar(QTabBar):
 
 
 class CurrentPageTabs(QTabWidget):
-    """Uma aba longa não estica as outras páginas da ficha."""
+    """Mede só a aba ativa, sem reentrar no cálculo de geometria do Qt."""
     def __init__(self,parent=None):
+        self._measuring=False;self._last_hint=QSize(320,200)
         super().__init__(parent);self.setTabBar(ClickTabBar(self));self.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Maximum)
         self.currentChanged.connect(self.page_changed)
 
-    def sizeHint(self):
-        page=self.currentWidget()
-        if page is None:return super().sizeHint()
-        return QSize(page.sizeHint().width(),self.heightForWidth(max(1,self.width())))
+    def _page_hint(self,width):
+        # No Windows, o layout pode pedir sizeHint novamente enquanto calcula
+        # heightForWidth. Nunca chamar outro virtual Qt durante essa reentrada.
+        if self._measuring:return QSize(self._last_hint)
+        self._measuring=True
+        try:
+            page=self.currentWidget();bar=self.tabBar().sizeHint()
+            if page is None:return QSize(max(0,bar.width()),max(0,bar.height()))
+            layout=page.layout()
+            hint=layout.sizeHint() if layout is not None else page.sizeHint()
+            height=(layout.heightForWidth(max(1,width)) if layout is not None and layout.hasHeightForWidth()
+                    else hint.height())
+            result=QSize(max(0,hint.width(),bar.width()),max(0,height)+max(0,bar.height())+8)
+            self._last_hint=QSize(result)
+            return result
+        finally:self._measuring=False
 
-    def minimumSizeHint(self):return QSize(0,self.heightForWidth(max(1,self.width())))
+    def sizeHint(self):return self._page_hint(max(1,self.width()))
+
+    def minimumSizeHint(self):return QSize(0,self._page_hint(max(1,self.width())).height())
+
+    def hasHeightForWidth(self):return True
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
         if event.oldSize().width()!=event.size().width():self.updateGeometry()
 
-    def heightForWidth(self,width):
-        page=self.currentWidget()
-        if page is None:return super().heightForWidth(width)
-        height=page.heightForWidth(width) if page.hasHeightForWidth() else page.sizeHint().height()
-        return max(0,height)+self.tabBar().sizeHint().height()+8
+    def heightForWidth(self,width):return self._page_hint(max(1,width)).height()
 
     def page_changed(self,index):self.updateGeometry()
 

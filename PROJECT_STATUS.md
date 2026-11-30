@@ -1,5 +1,10 @@
 # Estado atual — Checkpoint 0.1.41 em teste; 0.1.40 publicada
 
+Candidata **0.1.42**: log recebido identificou stack overflow no cálculo das
+abas da ficha. Proteção de reentrada implementada; 16 testes direcionados e
+24 etapas do ensaio Linux passaram. Suíte integral/Linux e revisão Windows
+(em backend nativo, DPI 100/150%) em preparação. Sem lançamento.
+
 Revisão local após feedback: **928 testes Linux aprovados (135,97 s)**.
 Cadastro, busca digitável e composição em revisão; crash do Zelda, descontos
 pessoais e validação Windows ainda pendentes. Nenhum novo ZIP/release.
