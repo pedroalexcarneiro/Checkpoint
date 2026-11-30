@@ -127,6 +127,8 @@ def build_wishlist(window):
         window.library.set_setting('wishlist.platform_filter',platform.itemData(index));window.wishlist()
     platform.currentIndexChanged.connect(change_platform)
     rows=selected(rows,platform.currentData());top.itemAt(0).widget().setText(count_text(len(rows),'jogo'))
+    from .price_view import RefreshPricesButton
+    top.insertWidget(2,RefreshPricesButton(window,[game['id'] for game in rows]))
     inside.addLayout(filters)
     from .card_layout import cover_size
     from .prices import set_offer_details,wishlist_order

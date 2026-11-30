@@ -83,3 +83,26 @@ Versão da próxima candidata: **0.1.42**, para distinguir o próximo ZIP de tes
 da entrega anterior. Somente branch de revisão e workflow sem publicação.
 Sem release, tag, main ou atualização automática. Descontos na lista pessoal
 permanecem pendentes; a consulta pública positiva não diagnostica o cache do dono.
+
+### Atualização explícita dos preços — candidata 0.1.42
+
+O dono informou que nenhum tooltip aparece sobre o traço do desconto. A página
+agora oferece Atualizar preços, ao lado de Adicionar desejo, para invalidar a
+validade temporal das cotações e executar a fila mesmo com consulta automática
+desligada. A cotação anterior permanece visível até a resposta; o botão indica
+trabalho e volta a ficar disponível ao esvaziar a fila. A ausência de original
+passa a mostrar estado visível, como consulta indisponível ou valores divergentes,
+sem depender de hover e sem inventar percentual.
+
+Dois testes novos cobrem cache recente de complemento indisponível seguido de
+atualização explícita e renderização de 249,90 / 59,90 / 76% com HTML de fixture;
+o auxiliar de teste abre outra conexão SQLite na thread e a fila/UI são reais.
+São testes controlados, não autenticação na conta do dono. Total direcionado de
+preços: 37 aprovações. Ensaio adicional com base controlada de 5990 centavos e
+consulta pública real confirmou details_state=verified na oferta Nuuvem de
+Persona 5 Royal. Isso não comprova o estado/rede/cache da instalação pessoal.
+
+O código anterior da proteção de abas aprovou 930 testes Linux em 135,26 s.
+A suíte integral desta candidata com atualização explícita de preços será
+registrada após conclusão. O build de teste deve incluir ambos os ajustes;
+não entregar o artefato intermediário apenas com a correção da ficha.

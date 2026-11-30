@@ -102,7 +102,7 @@ def test_wish_detail_displays_confirmed_percentage_and_explains_missing_data(ui,
     refresh_prices(window.library,identity);window.detail(identity);app.processEvents()
     assert any(label.text()=='-40%' for label in window.detail_page.findChildren(QLabel,'priceDiscount'))
     errors['public']=True;refresh_prices(window.library,identity);window.detail(identity);app.processEvents()
-    unknown=[label for label in window.detail_page.findChildren(QLabel) if label.text()=='Desconto: -']
+    unknown=[label for label in window.detail_page.findChildren(QLabel) if label.text().startswith('Desconto: ')]
     assert len(unknown)==1 and 'API preservado' in unknown[0].toolTip()
     assert selected_quote(window.library,identity)['lowest']==6000
 

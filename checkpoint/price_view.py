@@ -1,13 +1,36 @@
 """Comparação em reais e atribuição/link permanente para a página GG.deals."""
 from urllib.parse import urlencode
-from PySide6.QtCore import Qt,QUrl
+from PySide6.QtCore import Qt,QUrl,Slot
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QWidget,QHBoxLayout,QVBoxLayout,QLabel,QSizePolicy
+from PySide6.QtWidgets import QWidget,QHBoxLayout,QVBoxLayout,QLabel,QSizePolicy,QPushButton
 from PySide6.QtGui import QFont,QFontMetrics
 from .ui_components import text,action,card
 from .prices import snapshot,money,selected_quote
 from .visual_tokens import SPACE,TYPE
 from .locale import datetime_display,date_display
+
+
+class RefreshPricesButton(QPushButton):
+    def __init__(self,window,identities):
+        super().__init__('Atualizar preços',window)
+        self.window=window;self.identities=tuple(identities)
+        self.setObjectName('secondary');self.setAccessibleName('Atualizar preços e descontos')
+        self.clicked.connect(self.request_update)
+        window.price_queue.state_changed.connect(self.refresh_state)
+        self.refresh_state()
+
+    @Slot()
+    def request_update(self):
+        from .prices import invalidate_prices
+        invalidate_prices(self.window.library)
+        self.window.price_queue.submit(self.identities)
+
+    @Slot()
+    def refresh_state(self):
+        queue=self.window.price_queue
+        busy=bool(queue.active or queue.pending or queue.timer.isActive())
+        self.setEnabled(not busy)
+        self.setText('Atualizando preços…' if busy else 'Atualizar preços')
 
 
 def source_url(library,game):
@@ -78,7 +101,9 @@ def price_summary(library,game):
             'price_mismatch':'Os preços da API e da página divergem; desconto não confirmado.',
             'identity_mismatch':'A página pública não confirmou a mesma edição ou moeda.',
             'identity_unconfirmed':'A API não informou a página canônica desta edição.'}.get(value.get('details_state'),'Sem preço original confirmado para esta oferta.')
-        label=text('Desconto: -','caption');label.setToolTip(reason);label.setAccessibleDescription(reason);row.addWidget(label)
+        status={'unavailable':'Consulta indisponível','price_mismatch':'Valores divergentes',
+                'identity_mismatch':'Edição não confirmada','identity_unconfirmed':'Edição não confirmada'}.get(value.get('details_state'),'Não informado')
+        label=text('Desconto: '+status.lower(),'caption');label.setToolTip(reason);label.setAccessibleDescription(reason);row.addWidget(label)
     historical=value.get('historical')
     if type(historical) is int and historical>0:row.addWidget(text(('Histórico da API: ' if value.get('state')=='offer_unconfirmed' else 'Menor histórico: ')+money(historical),'caption'))
     if not has_steam_id(library,game) and usable:row.addWidget(text('Sem ID da Steam para consulta','caption'))
