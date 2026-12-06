@@ -16,7 +16,11 @@ def libraries():
 
 
 class Child(ElevatedProcess):
-    def communicate(self,timeout=None):self.wait(timeout);return b'',b''
+    def communicate(self,timeout=None):
+        self.wait(timeout)
+        lease=getattr(self,'desktop_access',None)
+        if lease is not None:lease.close();self.desktop_access=None
+        return b'',b''
     def terminate(self):
         if self.poll() is None:
             self.kernel.TerminateProcess.argtypes=[w.HANDLE,w.UINT]
@@ -25,7 +29,7 @@ class Child(ElevatedProcess):
 
 
 def start_standard_user(command,*,cwd,env):
-    kernel,adv=libraries();token=w.HANDLE();restricted=w.HANDLE();sid=c.c_void_p();admin_sid=c.c_void_p()
+    kernel,adv=libraries();token=w.HANDLE();restricted=w.HANDLE();sid=c.c_void_p();admin_sid=c.c_void_p();lease=None
     if not adv.OpenProcessToken(kernel.GetCurrentProcess(),0xF01FF,c.byref(token)):raise c.WinError(c.get_last_error())
     class Label(c.Structure):_fields_=[('sid',c.c_void_p),('attributes',w.DWORD)]
     class Startup(c.Structure):
@@ -51,7 +55,9 @@ def start_standard_user(command,*,cwd,env):
             if not adv.ConvertStringSidToSidW('S-1-16-8192',c.byref(sid)):raise c.WinError(c.get_last_error())
             label=Label(sid,0x20)
             if not adv.SetTokenInformation(restricted,25,c.byref(label),c.sizeof(label)+adv.GetLengthSid(sid)):raise c.WinError(c.get_last_error())
-        startup=Startup();startup.cb=c.sizeof(startup);startup.desktop='winsta0\\default';info=ProcessInfo()
+        from windows_test_desktop import DesktopAccess
+        lease=DesktopAccess()
+        startup=Startup();startup.cb=c.sizeof(startup);startup.desktop=lease.path;info=ProcessInfo()
         environment=c.create_unicode_buffer('\0'.join(k+'='+v for k,v in sorted(env.items(),key=lambda p:p[0].upper()))+'\0\0')
         line=c.create_unicode_buffer(subprocess.list2cmdline(command));flags=0x400|0x08000000
         ok=adv.CreateProcessAsUserW(restricted,command[0],line,None,None,False,flags,environment,str(cwd),c.byref(startup),c.byref(info))
@@ -60,8 +66,10 @@ def start_standard_user(command,*,cwd,env):
             ok=adv.CreateProcessWithTokenW(restricted,0,command[0],line,flags,environment,str(cwd),c.byref(startup),c.byref(info))
         if not ok:raise c.WinError(c.get_last_error())
         kernel.CloseHandle(info.thread)
-        return Child(info.process,kernel,c)
+        child=Child(info.process,kernel,c);child.desktop_access=lease;lease=None
+        return child
     finally:
+        if lease is not None:lease.close()
         if sid:kernel.LocalFree(sid)
         if admin_sid:kernel.LocalFree(admin_sid)
         if restricted:kernel.CloseHandle(restricted)
