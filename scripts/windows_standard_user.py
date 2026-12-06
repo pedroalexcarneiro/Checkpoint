@@ -68,7 +68,7 @@ def security_state(pid):
     handle=kernel.OpenProcess(0x1000,False,pid)
     if not handle:raise c.WinError(c.get_last_error())
     try:
-        if not adv.OpenProcessToken(handle,0x8|0x2,c.byref(token)):raise c.WinError(c.get_last_error())
+        if not adv.OpenProcessToken(handle,0x8,c.byref(token)):raise c.WinError(c.get_last_error())
         elevated=w.DWORD();needed=w.DWORD()
         if not adv.GetTokenInformation(token,20,c.byref(elevated),c.sizeof(elevated),c.byref(needed)):raise c.WinError(c.get_last_error())
         adv.GetTokenInformation(token,25,None,0,c.byref(needed));buffer=c.create_string_buffer(needed.value)
@@ -77,12 +77,19 @@ def security_state(pid):
         adv.GetSidSubAuthorityCount.argtypes=[c.c_void_p];adv.GetSidSubAuthorityCount.restype=c.POINTER(c.c_ubyte)
         adv.GetSidSubAuthority.argtypes=[c.c_void_p,w.DWORD];adv.GetSidSubAuthority.restype=c.POINTER(w.DWORD)
         count=adv.GetSidSubAuthorityCount(sid).contents.value;integrity=adv.GetSidSubAuthority(sid,count-1).contents.value
-        adv.DuplicateToken.argtypes=[w.HANDLE,c.c_int,c.POINTER(w.HANDLE)]
-        adv.CheckTokenMembership.argtypes=[w.HANDLE,c.c_void_p,c.POINTER(w.BOOL)]
-        if not adv.DuplicateToken(token,2,c.byref(impersonation)):raise c.WinError(c.get_last_error())
+        # TOKEN_QUERY suffices; do not request duplication of another user's token.
+        class SidAndAttributes(c.Structure):
+            _fields_=[('sid',c.c_void_p),('attributes',w.DWORD)]
+        class Groups(c.Structure):
+            _fields_=[('count',w.DWORD),('first',SidAndAttributes)]
+        adv.GetTokenInformation(token,2,None,0,c.byref(needed))
+        groups=c.create_string_buffer(needed.value)
+        if not adv.GetTokenInformation(token,2,groups,needed,c.byref(needed)):raise c.WinError(c.get_last_error())
         if not adv.ConvertStringSidToSidW('S-1-5-32-544',c.byref(admin_sid)):raise c.WinError(c.get_last_error())
-        member=w.BOOL()
-        if not adv.CheckTokenMembership(impersonation,admin_sid,c.byref(member)):raise c.WinError(c.get_last_error())
+        adv.EqualSid.argtypes=[c.c_void_p,c.c_void_p]
+        count=c.cast(groups,c.POINTER(Groups)).contents.count
+        entries=(SidAndAttributes*count).from_address(c.addressof(groups)+Groups.first.offset)
+        member=w.BOOL(any(adv.EqualSid(entry.sid,admin_sid) and entry.attributes & 4 and not entry.attributes & 16 for entry in entries))
         return {'elevated':bool(elevated.value),'administrator_member':bool(member.value),'integrity_rid':int(integrity)}
     finally:
         if admin_sid:kernel.LocalFree(admin_sid)
