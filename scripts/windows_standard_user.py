@@ -25,7 +25,7 @@ class Child(ElevatedProcess):
 
 
 def start_standard_user(command,*,cwd,env):
-    kernel,adv=libraries();token=w.HANDLE();restricted=w.HANDLE();sid=c.c_void_p()
+    kernel,adv=libraries();token=w.HANDLE();restricted=w.HANDLE();sid=c.c_void_p();admin_sid=c.c_void_p()
     if not adv.OpenProcessToken(kernel.GetCurrentProcess(),0xF01FF,c.byref(token)):raise c.WinError(c.get_last_error())
     class Label(c.Structure):_fields_=[('sid',c.c_void_p),('attributes',w.DWORD)]
     class Startup(c.Structure):
@@ -40,11 +40,18 @@ def start_standard_user(command,*,cwd,env):
     adv.CreateProcessAsUserW.argtypes=[w.HANDLE,w.LPCWSTR,w.LPWSTR,c.c_void_p,c.c_void_p,w.BOOL,w.DWORD,c.c_void_p,w.LPCWSTR,c.POINTER(Startup),c.POINTER(ProcessInfo)]
     adv.CreateProcessWithTokenW.argtypes=[w.HANDLE,w.DWORD,w.LPCWSTR,w.LPWSTR,w.DWORD,c.c_void_p,w.LPCWSTR,c.POINTER(Startup),c.POINTER(ProcessInfo)]
     try:
-        if not adv.CreateRestrictedToken(token,0x1|0x4,0,None,0,None,0,None,c.byref(restricted)):raise c.WinError(c.get_last_error())
-        if not adv.ConvertStringSidToSidW('S-1-16-8192',c.byref(sid)):raise c.WinError(c.get_last_error())
-        label=Label(sid,0x20)
-        if not adv.SetTokenInformation(restricted,25,c.byref(label),c.sizeof(label)+adv.GetLengthSid(sid)):raise c.WinError(c.get_last_error())
-        startup=Startup();startup.cb=c.sizeof(startup);info=ProcessInfo()
+        size=w.DWORD()
+        linked=adv.GetTokenInformation(token,19,c.byref(restricted),c.sizeof(restricted),c.byref(size))
+        if not linked:
+            # Não adicionar SIDs restritivos que impeçam user32 de acessar o
+            # desktop do runner. Desabilitar Admin + privilégios e usar IL médio.
+            if not adv.ConvertStringSidToSidW('S-1-5-32-544',c.byref(admin_sid)):raise c.WinError(c.get_last_error())
+            disabled=Label(admin_sid,0)
+            if not adv.CreateRestrictedToken(token,0x1,1,c.byref(disabled),0,None,0,None,c.byref(restricted)):raise c.WinError(c.get_last_error())
+            if not adv.ConvertStringSidToSidW('S-1-16-8192',c.byref(sid)):raise c.WinError(c.get_last_error())
+            label=Label(sid,0x20)
+            if not adv.SetTokenInformation(restricted,25,c.byref(label),c.sizeof(label)+adv.GetLengthSid(sid)):raise c.WinError(c.get_last_error())
+        startup=Startup();startup.cb=c.sizeof(startup);startup.desktop='winsta0\\default';info=ProcessInfo()
         environment=c.create_unicode_buffer('\0'.join(k+'='+v for k,v in sorted(env.items(),key=lambda p:p[0].upper()))+'\0\0')
         line=c.create_unicode_buffer(subprocess.list2cmdline(command));flags=0x400|0x08000000
         ok=adv.CreateProcessAsUserW(restricted,command[0],line,None,None,False,flags,environment,str(cwd),c.byref(startup),c.byref(info))
@@ -56,6 +63,7 @@ def start_standard_user(command,*,cwd,env):
         return Child(info.process,kernel,c)
     finally:
         if sid:kernel.LocalFree(sid)
+        if admin_sid:kernel.LocalFree(admin_sid)
         if restricted:kernel.CloseHandle(restricted)
         kernel.CloseHandle(token)
 

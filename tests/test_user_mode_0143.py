@@ -143,6 +143,9 @@ assert (expected/'.checkpoint-test-copy.json').is_file()
     # Reabrir deve usar a cópia mesmo com LOCALAPPDATA apontando para outro perfil.
     result=subprocess.run([sys.executable,'-c',code,str(executable)],cwd=Path(__file__).resolve().parents[1],env={**os.environ,'LOCALAPPDATA':str(folder/'another-profile'),'QT_QPA_PLATFORM':'offscreen'},capture_output=True,text=True,timeout=30)
     assert result.returncode==0,result.stdout+result.stderr
+    source_code=code.replace('sys.frozen=True;','sys.frozen=False;').replace('sys.argv=[str(exe)]',"sys.argv=[str(exe),'--data-dir',str(expected)]")
+    result=subprocess.run([sys.executable,'-c',source_code,str(executable)],cwd=Path(__file__).resolve().parents[1],env={**os.environ,'LOCALAPPDATA':str(folder/'another-profile'),'QT_QPA_PLATFORM':'offscreen'},capture_output=True,text=True,timeout=30)
+    assert result.returncode==0,result.stdout+result.stderr
 
 
 def test_cancelling_mid_file_keeps_source_and_removes_partial_copy(folder):

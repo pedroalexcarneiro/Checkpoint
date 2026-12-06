@@ -45,7 +45,6 @@ def main():
     marker=Path(sys.executable).resolve().parent/'TEST-BUILD.json'
     isolated=args.isolated_test or args.copy_data_from is not None or (args.data_dir is not None and (args.data_dir/'.checkpoint-test-copy.json').is_file())
     if getattr(sys,'frozen',False) and marker.is_file():
-        import json
         try:
             config=json.loads(marker.read_text(encoding='utf-8-sig'))
             if not isinstance(config,dict) or config.get('isolated_test') is not True:raise ValueError('Marcador inválido')
