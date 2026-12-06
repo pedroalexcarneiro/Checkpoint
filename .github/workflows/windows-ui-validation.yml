@@ -47,6 +47,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Projeto não instalado.' }
           python -m pip check
           if ($LASTEXITCODE -ne 0) { throw 'Dependências inconsistentes.' }
+      - name: Verify source UI with a standard-user token before the suite
+        shell: pwsh
+        run: |
+          $testRoot = Join-Path $env:RUNNER_TEMP 'checkpoint-standard-preflight'
+          python scripts/native_startup_check.py --standard-user $testRoot (Get-Command python).Source -m checkpoint.app
+          if ($LASTEXITCODE -ne 0) { throw 'A UI não abriu com token padrão.' }
+          New-Item -ItemType Directory -Force .ci-results/user-mode | Out-Null
+          Copy-Item "$testRoot/native-startup.json" .ci-results/user-mode/source-standard.json
       - name: Test on Windows
         shell: pwsh
         run: |
@@ -113,5 +121,13 @@ jobs:
         with:
           name: checkpoint-native-detail-tests
           path: .ci-results/detail-native/*.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Preserve standard-user startup proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: checkpoint-standard-user-tests
+          path: .ci-results/user-mode/*.json
           if-no-files-found: ignore
           retention-days: 14

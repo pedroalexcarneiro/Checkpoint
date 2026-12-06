@@ -68,3 +68,19 @@ não são usados para modificar o token do usuário ou o UAC em seu PC.
 Nenhuma homologação pessoal, consentimento UAC real ou jogo real é presumida
 pelos testes controlados. Resultados Windows, SHA-256 e link de teste devem ser
 registrados após a execução, sem incluir dados ou logs privados no repositório.
+
+## Primeira rodada Windows e reabertura da cópia
+
+Execução 47683791634: asserções dos 942 casos passaram, mas a limpeza de um
+teste novo falhou com WinError 32 porque seu próprio sqlite3.connect estava
+apenas em contexto de transação, sem fechamento explícito. Corrigido com
+contextlib.closing no teste; não foi relaxada a limpeza nem removido caso.
+
+Reabertura da cópia agora recupera a origem do recibo existente se não houver
+--copy-data-from explícito. Isso permite reutilizar snapshots de pastas
+personalizadas e continuar mesmo se LOCALAPPDATA mudar. Um teste subprocesso
+reabre a mesma cópia com outro LOCALAPPDATA e verifica dados e cofre isolados.
+Diretórios já identificados como cópia também preservam o modo isolado quando
+passados por --data-dir. Uma verificação nativa de token padrão foi antecipada
+para antes da suíte Windows, permitindo falhar rápido se o ambiente de usuário
+padrão não conseguir apresentar a interface. A build continua sem lançamento.

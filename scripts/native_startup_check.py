@@ -94,5 +94,11 @@ def native_startup(command,directory,*,standard_user=False):
 
 
 if __name__=='__main__':
-    if len(sys.argv)<3:raise SystemExit('Uso: native_startup_check.py DIRETORIO_NOVO COMANDO [ARGUMENTOS]')
-    print(json.dumps(native_startup(sys.argv[2:],Path(sys.argv[1])),ensure_ascii=False,indent=2))
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--standard-user',action='store_true')
+    parser.add_argument('directory',type=Path)
+    parser.add_argument('command',nargs=argparse.REMAINDER)
+    args=parser.parse_args()
+    if not args.command:parser.error('Informe o comando do aplicativo.')
+    print(json.dumps(native_startup(args.command,args.directory,standard_user=args.standard_user),ensure_ascii=False,indent=2))

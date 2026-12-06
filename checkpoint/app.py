@@ -1,4 +1,5 @@
 import argparse
+import json
 import logging
 from logging.handlers import RotatingFileHandler
 import os
@@ -42,7 +43,7 @@ def main():
     install_fonts(app)
     # O manifesto é asInvoker e nenhuma operação de startup pede runas.
     marker=Path(sys.executable).resolve().parent/'TEST-BUILD.json'
-    isolated=args.isolated_test or args.copy_data_from is not None
+    isolated=args.isolated_test or args.copy_data_from is not None or (args.data_dir is not None and (args.data_dir/'.checkpoint-test-copy.json').is_file())
     if getattr(sys,'frozen',False) and marker.is_file():
         import json
         try:
@@ -54,13 +55,17 @@ def main():
     smoke=args.smoke_test or args.save_smoke_test or args.network_test
     if isolated:
         app.setQuitOnLastWindowClosed(False)
-        from .test_copy import activate_test_vault,prepare_test_copy,copy_with_progress
+        from .test_copy import activate_test_vault,prepare_test_copy,copy_with_progress,MARKER
         from .data_migration import existing_data_directory
         source=args.copy_data_from or existing_data_directory()
         directory=args.data_dir or (Path(sys.executable).resolve().parent.parent/'Dados-teste' if getattr(sys,'frozen',False) else Path.cwd()/'Dados-teste')
         try:
             if not smoke:
-                if not any((source/name).is_file() for name in (DATABASE_NAME,LEGACY_DATABASE)) and args.copy_data_from is None:
+                if args.copy_data_from is None and (directory/MARKER).is_file():
+                    receipt=json.loads((directory/MARKER).read_text(encoding='utf-8'))
+                    if not isinstance(receipt,dict) or not isinstance(receipt.get('source'),str):raise ValueError('Identificação da cópia inválida.')
+                    source=Path(receipt['source'])
+                elif not any((source/name).is_file() for name in (DATABASE_NAME,LEGACY_DATABASE)) and args.copy_data_from is None:
                     from PySide6.QtWidgets import QFileDialog
                     selected=QFileDialog.getExistingDirectory(None,'Selecionar dados originais para copiar',str(source.parent))
                     if not selected:return 0

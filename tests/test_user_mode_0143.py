@@ -1,4 +1,5 @@
 from pathlib import Path
+from contextlib import closing
 import json
 import os
 import sqlite3
@@ -44,7 +45,7 @@ def test_copy_preserves_live_wal_and_rejects_overlap_or_unknown_destination(fold
     source=folder/'original';source.mkdir();db=Database(source/'checkpoint.sqlite');lib=Library(db)
     identity=lib.save_game({'title':'Dados no WAL'})
     dest=folder/'copy';prepare_test_copy(source,dest)
-    with sqlite3.connect(dest/'checkpoint.sqlite') as copied:
+    with closing(sqlite3.connect(dest/'checkpoint.sqlite')) as copied:
         assert copied.execute('SELECT title FROM games WHERE id=?',(identity,)).fetchone()[0]=='Dados no WAL'
     for bad in (source,source/'nested',folder):
         with pytest.raises(ValueError):prepare_test_copy(source,bad)
@@ -139,6 +140,9 @@ assert (expected/'.checkpoint-test-copy.json').is_file()
     result=subprocess.run([sys.executable,'-c',code,str(executable)],cwd=Path(__file__).resolve().parents[1],env={**os.environ,'LOCALAPPDATA':str(root.parent),'QT_QPA_PLATFORM':'offscreen'},capture_output=True,text=True,timeout=30)
     assert result.returncode==0,result.stdout+result.stderr
     assert (root/'checkpoint.sqlite').read_bytes()==original
+    # Reabrir deve usar a cópia mesmo com LOCALAPPDATA apontando para outro perfil.
+    result=subprocess.run([sys.executable,'-c',code,str(executable)],cwd=Path(__file__).resolve().parents[1],env={**os.environ,'LOCALAPPDATA':str(folder/'another-profile'),'QT_QPA_PLATFORM':'offscreen'},capture_output=True,text=True,timeout=30)
+    assert result.returncode==0,result.stdout+result.stderr
 
 
 def test_cancelling_mid_file_keeps_source_and_removes_partial_copy(folder):
