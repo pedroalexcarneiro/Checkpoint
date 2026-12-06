@@ -5,7 +5,7 @@ from checkpoint.elevation import WindowsElevationApi
 
 
 class DesktopAccess:
-    def __init__(self):
+    def __init__(self,user_sid=None):
         self.user=c.WinDLL('user32',use_last_error=True);self.adv=c.WinDLL('advapi32',use_last_error=True)
         self.kernel=c.WinDLL('kernel32',use_last_error=True);self.saved=[]
         self.user.GetProcessWindowStation.restype=w.HANDLE
@@ -25,7 +25,7 @@ class DesktopAccess:
         sid=c.c_void_p()
         self.adv.ConvertStringSidToSidW.argtypes=[w.LPCWSTR,c.POINTER(c.c_void_p)]
         self.kernel.LocalFree.argtypes=[c.c_void_p]
-        if not self.adv.ConvertStringSidToSidW(WindowsElevationApi().user_sid(),c.byref(sid)):raise c.WinError(c.get_last_error())
+        if not self.adv.ConvertStringSidToSidW(user_sid or WindowsElevationApi().user_sid(),c.byref(sid)):raise c.WinError(c.get_last_error())
         try:
             for handle,kind,rights in ((self.user.OpenWindowStationW(station,False,0x60000),'station',0xF037F),
                                        (self.user.OpenDesktopW(desktop,0,False,0x60000),'desktop',0xF01FF)):

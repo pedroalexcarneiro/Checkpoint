@@ -1,4 +1,4 @@
-"""Cria filho com token LUA/IL médio para verificar uma UI realmente não elevada."""
+"""Inicia uma conta temporária padrão para verificar a UI realmente não elevada."""
 import ctypes as c
 from ctypes import wintypes as w
 import subprocess
@@ -20,6 +20,8 @@ class Child(ElevatedProcess):
         self.wait(timeout)
         lease=getattr(self,'desktop_access',None)
         if lease is not None:lease.close();self.desktop_access=None
+        account=getattr(self,'test_account',None)
+        if account is not None:account.close();self.test_account=None
         return b'',b''
     def terminate(self):
         if self.poll() is None:
@@ -29,51 +31,35 @@ class Child(ElevatedProcess):
 
 
 def start_standard_user(command,*,cwd,env):
-    kernel,adv=libraries();token=w.HANDLE();restricted=w.HANDLE();sid=c.c_void_p();admin_sid=c.c_void_p();lease=None
-    if not adv.OpenProcessToken(kernel.GetCurrentProcess(),0xF01FF,c.byref(token)):raise c.WinError(c.get_last_error())
-    class Label(c.Structure):_fields_=[('sid',c.c_void_p),('attributes',w.DWORD)]
+    from windows_test_account import TestAccount
+    from windows_test_desktop import DesktopAccess
+    from pathlib import Path
+    account=TestAccount();lease=None
+    kernel,adv=libraries()
     class Startup(c.Structure):
         _fields_=[('cb',w.DWORD),('reserved',w.LPWSTR),('desktop',w.LPWSTR),('title',w.LPWSTR),
                   ('x',w.DWORD),('y',w.DWORD),('width',w.DWORD),('height',w.DWORD),('chars_x',w.DWORD),('chars_y',w.DWORD),
                   ('fill',w.DWORD),('flags',w.DWORD),('show',w.WORD),('reserved_size',w.WORD),('reserved_bytes',c.c_void_p),
                   ('stdin',w.HANDLE),('stdout',w.HANDLE),('stderr',w.HANDLE)]
     class ProcessInfo(c.Structure):_fields_=[('process',w.HANDLE),('thread',w.HANDLE),('pid',w.DWORD),('tid',w.DWORD)]
-    adv.CreateRestrictedToken.argtypes=[w.HANDLE,w.DWORD,w.DWORD,c.c_void_p,w.DWORD,c.c_void_p,w.DWORD,c.c_void_p,c.POINTER(w.HANDLE)]
-    adv.SetTokenInformation.argtypes=[w.HANDLE,c.c_int,c.c_void_p,w.DWORD]
-    adv.GetLengthSid.argtypes=[c.c_void_p];adv.GetLengthSid.restype=w.DWORD
-    adv.CreateProcessAsUserW.argtypes=[w.HANDLE,w.LPCWSTR,w.LPWSTR,c.c_void_p,c.c_void_p,w.BOOL,w.DWORD,c.c_void_p,w.LPCWSTR,c.POINTER(Startup),c.POINTER(ProcessInfo)]
-    adv.CreateProcessWithTokenW.argtypes=[w.HANDLE,w.DWORD,w.LPCWSTR,w.LPWSTR,w.DWORD,c.c_void_p,w.LPCWSTR,c.POINTER(Startup),c.POINTER(ProcessInfo)]
+    adv.CreateProcessWithLogonW.argtypes=[w.LPCWSTR,w.LPCWSTR,w.LPCWSTR,w.DWORD,w.LPCWSTR,w.LPWSTR,w.DWORD,c.c_void_p,w.LPCWSTR,c.POINTER(Startup),c.POINTER(ProcessInfo)]
     try:
-        size=w.DWORD()
-        linked=adv.GetTokenInformation(token,19,c.byref(restricted),c.sizeof(restricted),c.byref(size))
-        if not linked:
-            # Não adicionar SIDs restritivos que impeçam user32 de acessar o
-            # desktop do runner. Desabilitar Admin + privilégios e usar IL médio.
-            if not adv.ConvertStringSidToSidW('S-1-5-32-544',c.byref(admin_sid)):raise c.WinError(c.get_last_error())
-            disabled=Label(admin_sid,0)
-            if not adv.CreateRestrictedToken(token,0x1,1,c.byref(disabled),0,None,0,None,c.byref(restricted)):raise c.WinError(c.get_last_error())
-            if not adv.ConvertStringSidToSidW('S-1-16-8192',c.byref(sid)):raise c.WinError(c.get_last_error())
-            label=Label(sid,0x20)
-            if not adv.SetTokenInformation(restricted,25,c.byref(label),c.sizeof(label)+adv.GetLengthSid(sid)):raise c.WinError(c.get_last_error())
-        from windows_test_desktop import DesktopAccess
-        lease=DesktopAccess()
+        data=Path(command[command.index('--data-dir')+1]);root=data.parent
+        environment=account.environment(env,root)
+        account.grant(root,'M');account.grant(Path(cwd),'RX')
+        if not Path(command[0]).is_relative_to(Path(cwd)):account.grant(Path(command[0]).parent,'RX')
+        lease=DesktopAccess(account.sid_string)
         startup=Startup();startup.cb=c.sizeof(startup);startup.desktop=lease.path;info=ProcessInfo()
-        environment=c.create_unicode_buffer('\0'.join(k+'='+v for k,v in sorted(env.items(),key=lambda p:p[0].upper()))+'\0\0')
-        line=c.create_unicode_buffer(subprocess.list2cmdline(command));flags=0x400|0x08000000
-        ok=adv.CreateProcessAsUserW(restricted,command[0],line,None,None,False,flags,environment,str(cwd),c.byref(startup),c.byref(info))
-        if not ok and c.get_last_error()==1314:
-            line=c.create_unicode_buffer(subprocess.list2cmdline(command))
-            ok=adv.CreateProcessWithTokenW(restricted,0,command[0],line,flags,environment,str(cwd),c.byref(startup),c.byref(info))
-        if not ok:raise c.WinError(c.get_last_error())
+        block=c.create_unicode_buffer('\0'.join(k+'='+v for k,v in sorted(environment.items(),key=lambda p:p[0].upper()))+'\0\0')
+        line=c.create_unicode_buffer(subprocess.list2cmdline(command))
+        if not adv.CreateProcessWithLogonW(account.name,'.',account.password,1,command[0],line,0x400|0x08000000,block,str(cwd),c.byref(startup),c.byref(info)):
+            raise c.WinError(c.get_last_error())
         kernel.CloseHandle(info.thread)
-        child=Child(info.process,kernel,c);child.desktop_access=lease;lease=None
+        child=Child(info.process,kernel,c);child.desktop_access=lease;child.test_account=account;lease=None;account=None
         return child
     finally:
         if lease is not None:lease.close()
-        if sid:kernel.LocalFree(sid)
-        if admin_sid:kernel.LocalFree(admin_sid)
-        if restricted:kernel.CloseHandle(restricted)
-        kernel.CloseHandle(token)
+        if account is not None:account.close()
 
 
 def security_state(pid):

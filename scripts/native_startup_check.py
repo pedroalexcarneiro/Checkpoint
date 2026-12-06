@@ -21,6 +21,8 @@ def native_startup(command,directory,*,standard_user=False):
         raise RuntimeError('O executor desta validação deve estar elevado; não automatizar consentimento UAC.')
     directory=Path(directory).resolve()
     if directory.exists():raise ValueError('Use diretório novo para preservar dados existentes.')
+    directory.mkdir(parents=True)
+    data_directory=directory/'data'
     user=ctypes.WinDLL('user32',use_last_error=True)
     callback_type=ctypes.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
     user.EnumWindows.argtypes=[callback_type,w.LPARAM]
@@ -33,11 +35,11 @@ def native_startup(command,directory,*,standard_user=False):
     user.SendMessageTimeoutW.restype=ctypes.c_ssize_t
     from checkpoint.database import Database
     from checkpoint.library import Library
-    source=directory.parent/(directory.name+'-copy-source')
+    source=directory/'source'
     source.mkdir(parents=True)
     source_db=Database(source/'checkpoint.sqlite');Library(source_db).save_game({'title':'Fixture de cópia isolada'});source_db.close()
     source_hash=__import__('hashlib').sha256((source/'checkpoint.sqlite').read_bytes()).hexdigest()
-    launch=[*command,'--data-dir',str(directory),'--isolated-test','--copy-data-from',str(source)]
+    launch=[*command,'--data-dir',str(data_directory),'--isolated-test','--copy-data-from',str(source)]
     environment={**os.environ,'QT_QPA_PLATFORM':'windows'}
     if standard_user:
         from windows_standard_user import start_standard_user
@@ -81,7 +83,7 @@ def native_startup(command,directory,*,standard_user=False):
         if not user.PostMessageW(handle,0x10,0,0):raise ctypes.WinError(ctypes.get_last_error())
         stdout,stderr=process.communicate(timeout=15)
         if process.returncode!=0:raise RuntimeError('Encerramento normal falhou: '+repr((process.returncode,stdout,stderr)))
-        with closing(sqlite3.connect((directory/'checkpoint.sqlite').as_uri()+'?mode=ro',uri=True)) as sql:
+        with closing(sqlite3.connect((data_directory/'checkpoint.sqlite').as_uri()+'?mode=ro',uri=True)) as sql:
             if sql.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise RuntimeError('SQLite inválido após abertura nativa.')
         if __import__('hashlib').sha256((source/'checkpoint.sqlite').read_bytes()).hexdigest()!=source_hash:raise RuntimeError('A origem da cópia foi alterada.')
         result={'security':security,'source_preserved':True,'standard_user_requested':standard_user,'backend':'windows','ordinary_startup':True,'already_elevated':security['elevated'],'pid':process.pid,'hwnd':int(handle),'client_size':[rect.right,rect.bottom],'responsive':True,'screenshot':'native-startup.png','exit_code':process.returncode,'stdout':stdout.decode('utf-8',errors='replace'),'stderr':stderr.decode('utf-8',errors='replace')}
