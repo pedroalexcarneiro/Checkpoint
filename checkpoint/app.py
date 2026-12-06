@@ -20,36 +20,58 @@ def main():
     parser.add_argument('--worker-request',type=Path,help=argparse.SUPPRESS)
     parser.add_argument('--rom-link-request',type=Path,help=argparse.SUPPRESS)
     parser.add_argument('--save-smoke-test',action='store_true',help=argparse.SUPPRESS)
-    parser.add_argument('--elevated-owner-sid',help=argparse.SUPPRESS)
-    parser.add_argument('--elevated-data-root',type=Path,help=argparse.SUPPRESS)
+    parser.add_argument('--isolated-test',action='store_true',help='Usa uma cópia isolada dos dados')
+    parser.add_argument('--copy-data-from',type=Path,help='Pasta dos dados originais para copiar no teste')
+    parser.add_argument('--privileged-operation-request',type=Path,help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.privileged_operation_request:
+        from .privileged_operations import execute
+        return execute(args.privileged_operation_request)
     if args.rom_link_request:
         from .rom_link_worker import execute
         return execute(args.rom_link_request)
     if args.worker_request:
         from .worker import execute_request
         return execute_request(args.worker_request)
-    from .data_migration import prepare_data_directory,MigrationError,LEGACY_DATABASE
+    from .data_migration import prepare_data_directory,MigrationError,LEGACY_DATABASE,DATABASE_NAME
     if (args.smoke_test or args.save_smoke_test) and (not args.data_dir or any((args.data_dir/name).exists() for name in ('checkpoint.sqlite',LEGACY_DATABASE))):
         parser.error('Smoke exige --data-dir novo, sem banco existente.')
     if args.smoke_test or args.save_smoke_test:os.environ['QT_QPA_PLATFORM']='offscreen'
     app=QApplication(sys.argv[:1]);app.setApplicationName('Checkpoint');app.setStyle('Fusion');app.setStyleSheet(DARK)
     from .fonts import install_fonts
     install_fonts(app)
-    elevated_context=False
-    if sys.platform=='win32' and getattr(sys,'frozen',False) and not (args.smoke_test or args.save_smoke_test or args.network_test):
-        from .elevation import elevate_startup,ElevationCancelled
-        original_root=args.elevated_data_root or Path(os.environ.get('LOCALAPPDATA',str(Path.home()/'.local/share')))
+    # O manifesto é asInvoker e nenhuma operação de startup pede runas.
+    marker=Path(sys.executable).resolve().parent/'TEST-BUILD.json'
+    isolated=args.isolated_test or args.copy_data_from is not None
+    if getattr(sys,'frozen',False) and marker.is_file():
+        import json
         try:
-            result=elevate_startup(sys.argv[1:],executable=sys.executable,cwd=os.getcwd(),local_root=original_root,owner_sid=args.elevated_owner_sid)
-        except ElevationCancelled:
-            QMessageBox.information(None,'Elevação cancelada','O Checkpoint não foi iniciado. Nenhuma sessão foi registrada.');return 0
+            config=json.loads(marker.read_text(encoding='utf-8-sig'))
+            if not isinstance(config,dict) or config.get('isolated_test') is not True:raise ValueError('Marcador inválido')
+            isolated=True
+        except (OSError,ValueError):
+            QMessageBox.critical(None,'Teste isolado','O marcador desta build de teste é inválido.');return 2
+    smoke=args.smoke_test or args.save_smoke_test or args.network_test
+    if isolated:
+        app.setQuitOnLastWindowClosed(False)
+        from .test_copy import activate_test_vault,prepare_test_copy,copy_with_progress
+        from .data_migration import existing_data_directory
+        source=args.copy_data_from or existing_data_directory()
+        directory=args.data_dir or (Path(sys.executable).resolve().parent.parent/'Dados-teste' if getattr(sys,'frozen',False) else Path.cwd()/'Dados-teste')
+        try:
+            if not smoke:
+                if not any((source/name).is_file() for name in (DATABASE_NAME,LEGACY_DATABASE)) and args.copy_data_from is None:
+                    from PySide6.QtWidgets import QFileDialog
+                    selected=QFileDialog.getExistingDirectory(None,'Selecionar dados originais para copiar',str(source.parent))
+                    if not selected:return 0
+                    source=Path(selected)
+                (prepare_test_copy if directory.exists() else copy_with_progress)(source,directory)
+            args.data_dir=directory
+            activate_test_vault(directory)
         except (OSError,ValueError) as error:
-            message=str(error) if isinstance(error,ValueError) else 'Não foi possível solicitar elevação ao Windows. Os dados não foram abertos.'
-            QMessageBox.critical(None,'Elevação não concluída',message);return 2
-        if result is not None:return result
-        elevated_context=bool(args.elevated_owner_sid)
-    try:session=prepare_data_directory(args.data_dir,local_root=args.elevated_data_root if elevated_context else None,migrate_credentials=not (args.smoke_test or args.save_smoke_test or args.network_test))
+            QMessageBox.critical(None,'Cópia de teste não preparada',str(error));return 2
+    else:os.environ.pop('CHECKPOINT_TEST_VAULT',None)
+    try:session=prepare_data_directory(args.data_dir,migrate_credentials=not (smoke or isolated))
     except MigrationError as error:
         QMessageBox.critical(None,'Dados preservados',error.user_message());return 2
     directory=session.directory
@@ -72,7 +94,9 @@ def main():
     db = None
     try:
         db = Database(directory/'checkpoint.sqlite')
-        window = MainWindow(Library(db)); window.show()
+        window = MainWindow(Library(db))
+        if isolated:window.setWindowTitle('Checkpoint — Teste isolado')
+        window.show();app.setQuitOnLastWindowClosed(True)
         if args.save_smoke_test:
             from .save_smoke import start_save_smoke
             start_save_smoke(app,window,directory)

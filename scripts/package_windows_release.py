@@ -67,6 +67,22 @@ def main():
     if counts['tests'] == 0 or counts['failures'] or counts['errors'] or counts['tests'] == counts['skipped']:
         raise RuntimeError('O relatório não comprova execução de testes Windows com sucesso.')
     portable = root / 'dist' / 'Checkpoint'
+    # Manifesto do binário real: a UI não pode exigir administrador.
+    import pefile
+    import xml.etree.ElementTree as Xml
+    image=pefile.PE(str(portable/'Checkpoint.exe'))
+    manifests=[]
+    for entry in image.DIRECTORY_ENTRY_RESOURCE.entries:
+        if entry.id==24:
+            for name in entry.directory.entries:
+                for language in name.directory.entries:
+                    data=language.data.struct
+                    manifests.append(image.get_data(data.OffsetToData,data.Size))
+    image.close()
+    if not manifests:raise RuntimeError('Manifesto do executável ausente.')
+    levels=[node.get('level') for data in manifests for node in Xml.fromstring(data).iter() if node.tag.endswith('requestedExecutionLevel')]
+    if levels!=['asInvoker']:raise RuntimeError('A interface não está marcada como asInvoker.')
+
     for required in ('Checkpoint.exe', '_internal', 'CheckpointUpdater/CheckpointUpdater.exe', 'LEIA-ME.txt'):
         if not (portable / required).exists():
             raise RuntimeError(f'Componente ausente: {required}')
@@ -96,6 +112,9 @@ def main():
         from native_startup_check import native_startup
         native_startup([sys.executable,'-m','checkpoint.app'],temporary/'source-native-startup')
         native_startup([str(extracted/'Checkpoint.exe')],temporary/'portable-native-startup')
+        native_startup([sys.executable,'-m','checkpoint.app'],temporary/'source-standard-user',standard_user=True)
+        native_startup([str(extracted/'Checkpoint.exe')],temporary/'portable-standard-user',standard_user=True)
+        shutil.copyfile(temporary/'portable-standard-user'/'native-startup.json',output/f'Checkpoint-{__version__}-standard-user.json')
         shutil.copyfile(temporary/'portable-native-startup'/'native-startup.png',output/f'Checkpoint-{__version__}-native-startup.png')
         shutil.copyfile(temporary/'portable-native-startup'/'native-startup.json',output/f'Checkpoint-{__version__}-native-startup.json')
     with archive_path.open('rb') as source:
@@ -113,6 +132,7 @@ def main():
         'CheckpointUpdater.exe --check: saída 0.',
         'Inicialização normal nativa Windows do fonte e do executável extraído: HWND visível, resposta, captura, fechamento e SQLite verificados; executor já elevado, sem automatizar consentimento UAC.',
         f'ZIP SHA-256: {digest}',
+        'Interface do fonte e ZIP também iniciada com token restrito LUA/IL médio, sem administrador; snapshot de origem preservado.',
         'Steam autenticada e homologação Windows 10/11 pessoal não estão cobertas.',
     ]
     (output / f'Checkpoint-{__version__}-validation.txt').write_text('\n'.join(evidence) + '\n', encoding='utf-8')

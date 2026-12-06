@@ -1,5 +1,6 @@
 param(
     [string]$Python = 'python',
+    [switch]$IsolatedTestBuild,
     [string]$BuildDirectory = (Join-Path $PSScriptRoot '..\work\pyinstaller')
 )
 $ErrorActionPreference = 'Stop'
@@ -19,13 +20,19 @@ try {
     $iconPath = Join-Path $buildPath 'checkpoint.ico'
     & $Python scripts/create_icon.py $iconPath
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar ícone.' }
-    & $Python -m PyInstaller @runtimeTlsArgs --noconfirm --windowed --onedir --name Checkpoint --icon $iconPath --distpath $distributionDirectory --workpath $buildPath --specpath $buildPath --collect-data checkpoint --hidden-import keyring.backends.Windows --copy-metadata keyring run_checkpoint.py
+    & $Python -m PyInstaller @runtimeTlsArgs --noconfirm --windowed --onedir --manifest (Join-Path $PSScriptRoot 'asInvoker.manifest') --name Checkpoint --icon $iconPath --distpath $distributionDirectory --workpath $buildPath --specpath $buildPath --collect-data checkpoint --hidden-import keyring.backends.Windows --copy-metadata keyring run_checkpoint.py
     if ($LASTEXITCODE -ne 0) { throw 'Falha no empacotamento.' }
     $portable = Join-Path $distributionDirectory 'Checkpoint'
     & $Python -m PyInstaller --noconfirm --onedir --console --name CheckpointUpdater --distpath (Join-Path $buildPath 'helper-dist') --workpath (Join-Path $buildPath 'helper-build') --specpath $buildPath run_updater.py
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao empacotar atualizador.' }
     Copy-Item -LiteralPath (Join-Path $buildPath 'helper-dist\CheckpointUpdater') -Destination $portable -Recurse
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LEIA-ME.txt') -Destination $portable
+    if ($IsolatedTestBuild) {
+        '{"isolated_test":true}' | Set-Content -LiteralPath (Join-Path $portable 'TEST-BUILD.json') -Encoding utf8
+        foreach ($testFile in @('Abrir-teste.cmd','COMO-TESTAR.txt')) {
+            Copy-Item -LiteralPath (Join-Path $PSScriptRoot $testFile) -Destination $portable
+        }
+    }
     foreach ($doc in @('PROJECT_STATUS.md','SETUP.md','INTEGRATIONS.md','THIRD_PARTY_NOTICES.md')) {
         Copy-Item -LiteralPath (Join-Path $projectDirectory $doc) -Destination $portable
     }

@@ -1,5 +1,12 @@
 # Continuidade do Checkpoint
 
+## Candidata 0.1.43 — usuário padrão e cópia isolada
+
+Interface sem relançamento UAC; elevação pontual por erro Windows comprovado.
+Build separada prepara snapshot local e cofre de teste, preservando a instalação
+e os dados originais. 942 testes Linux aprovados; Windows em preparação.
+Sem release/tag/main. Plano: [usuário padrão](PLANO_0143_USUARIO_PADRAO.md).
+
 **Entrega atual: 0.1.42 de teste**, código 1c3246c; 932 testes Linux e
 Windows, ficha nativa em 100/150%, ZIP e download temporário conferidos.
 Nenhuma release/tag/main. Avaliação visual/pessoal pendente.

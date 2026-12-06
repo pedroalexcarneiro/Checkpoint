@@ -43,8 +43,8 @@ def test_already_elevated_same_account_continues_without_new_prompt(folder):
     assert not api.calls
 
 
-@pytest.mark.parametrize('outcome',['handoff','cancel','different_account'])
-def test_frozen_startup_handles_uac_before_opening_data(folder,outcome):
+@pytest.mark.parametrize('data_name',['dados','Dados com espaço','Dados Á'])
+def test_frozen_startup_never_hands_off_the_ui_to_uac(folder,data_name):
     import subprocess,sys,os
     code=r'''
 import sys
@@ -53,20 +53,20 @@ import checkpoint.app as entry
 import checkpoint.elevation as elevation
 import checkpoint.data_migration as migration
 from checkpoint.dialog_style import AppMessages as QMessageBox
-root=Path(sys.argv[1]);outcome=sys.argv[2];calls=[]
-def forbidden(*args,**kwargs):raise AssertionError('Dados ou cofre abertos antes da decisão UAC')
-migration.prepare_data_directory=forbidden
-def handoff(*args,**kwargs):
-    calls.append(kwargs)
-    if outcome=='cancel':raise elevation.ElevationCancelled()
-    if outcome=='different_account':raise ValueError('Conta diferente')
-    return 0
-elevation.elevate_startup=handoff
-QMessageBox.information=lambda *args:None
+root=Path(sys.argv[1]);calls=[]
+def forbidden(*args,**kwargs):raise AssertionError('Startup não pode elevar a interface')
+elevation.elevate_startup=forbidden
+elevation.WindowsElevationApi=forbidden
+def stop_after_normal_prepare(path,**kwargs):
+ assert path==root
+ calls.append(kwargs)
+ raise migration.MigrationError('Interrupção controlada do teste',root)
+migration.prepare_data_directory=stop_after_normal_prepare
 QMessageBox.critical=lambda *args:None
-sys.frozen=True;sys.platform='win32';sys.argv=['Checkpoint.exe','--data-dir',str(root)]
-assert entry.main()==(2 if outcome=='different_account' else 0)
-assert len(calls)==1 and not root.exists()
+sys.frozen=True;sys.platform='win32';sys.executable=str(root.parent/'Checkpoint.exe')
+sys.argv=['Checkpoint.exe','--data-dir',str(root)]
+assert entry.main()==2
+assert calls==[{'migrate_credentials':True}] and not root.exists()
 '''
-    result=subprocess.run([sys.executable,'-c',code,str(folder/'dados-preservados'),outcome],cwd=Path(__file__).resolve().parents[1],env={**os.environ,'QT_QPA_PLATFORM':'offscreen'},capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=30)
+    result=subprocess.run([sys.executable,'-c',code,str(folder/data_name)],cwd=Path(__file__).resolve().parents[1],env={**os.environ,'QT_QPA_PLATFORM':'offscreen'},capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=30)
     assert result.returncode==0,result.stdout+result.stderr

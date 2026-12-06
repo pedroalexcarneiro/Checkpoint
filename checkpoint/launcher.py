@@ -30,7 +30,12 @@ class Launcher:
             raise ValueError('Este jogo já possui uma sessão ativa.')
         if not self.library.get(game_id): raise ValueError('Jogo não encontrado.')
         command = [str(Path(command[0]).resolve()),*command[1:]]
-        process = subprocess.Popen(command,cwd=str(Path(command[0]).parent),shell=False)
+        try:process = subprocess.Popen(command,cwd=str(Path(command[0]).parent),shell=False)
+        except OSError as error:
+            import sys
+            if sys.platform!='win32' or getattr(error,'winerror',None)!=740:raise
+            from .privileged_operations import launch_elevated
+            process=launch_elevated(command)
         stamp = self.timestamp()
         with self.library.sql:
             session = self.library.sql.execute('INSERT INTO play_sessions(game_id,started_at,pid) VALUES(?,?,?)',

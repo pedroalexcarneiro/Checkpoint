@@ -1,0 +1,35 @@
+CHECKPOINT - TESTE ISOLADO, INTERFACE SEM ADMINISTRADOR
+
+1. Extraia TODO o ZIP em uma pasta nova e gravavel, por exemplo:
+   Documentos\Checkpoint-teste-0.1.43\
+   Nao extraia sobre a instalacao atual e nao use Program Files.
+2. Feche a versao atual antes de preparar a primeira copia.
+3. Abra Checkpoint.exe ou Abrir-teste.cmd normalmente, sem Executar como administrador.
+4. Na primeira abertura, a build copia a biblioteca de %LOCALAPPDATA%\Checkpoint.
+   Se os dados estiverem em outra pasta, selecione essa pasta quando solicitado.
+5. A copia fica em Dados-teste, ao lado da pasta Checkpoint extraida.
+   Nas aberturas seguintes essa copia e reutilizada; a origem nao e sincronizada
+   nem sobrescrita. Para outro snapshot, extraia em outra pasta nova.
+
+O titulo mostra "Teste isolado". A interface nao solicita elevacao ao iniciar.
+Quando o Windows recusar uma operacao por exigir administrador, so o jogo ou
+um auxiliar limitado pode pedir UAC. Cancelar nao fecha a interface nem cria
+uma sessao de jogo ficticia. O auxiliar nao abre o banco ou o cofre.
+
+O banco e copiado por backup SQLite e validado. Arquivos associados e destinos
+como capturas, downloads e backups sao redirecionados para a copia. Fotos,
+videos e ROMs associados podem ocupar bastante espaco e tornar a copia demorada.
+Links e juncoes nao sao seguidos na copia de pastas. Registros de arquivos ja
+inexistentes continuam ausentes; esta build nao adivinha sua localizacao.
+
+O cofre de credenciais de teste e separado: as conexoes podem exigir nova
+configuracao na copia. Credenciais originais nao sao copiadas ou substituidas.
+Nenhum dado pessoal e enviado para a nuvem por este procedimento de copia.
+
+Isso isola os dados do Checkpoint, nao cria uma maquina virtual para os jogos.
+Executaveis de jogos e emuladores ainda apontam suas instalacoes existentes;
+se voce os iniciar, eles podem usar seus proprios saves e arquivos habituais.
+Para avaliar somente a interface, nao inicie jogos nem emuladores.
+
+Esta e uma build para teste. Nao substitui a instalacao, nao instala servicos
+nem altera a configuracao do UAC. Nao houve publicacao de release.

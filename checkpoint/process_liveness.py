@@ -40,7 +40,7 @@ def owner_alive(owner):
             and bool(owner.get('token')) and process_token(owner['pid'])==owner['token'])
 
 
-def request_game_close(process):
+def request_game_close(process,*,allow_elevation=True):
     """Pede o fechamento do processo iniciado pela sessão, sem forçar no Windows."""
     if process.poll() is not None:
         return False
@@ -78,6 +78,10 @@ def request_game_close(process):
         return False
     if len(matches)!=1 or window_pid(matches[0])!=process.pid:
         raise ValueError('Não encontrei uma única janela do jogo iniciada nesta sessão. Feche pela janela do jogo.')
+    c.set_last_error(0)
     if not user.PostMessageW(matches[0],0x10,0,0):  # WM_CLOSE
+        if c.get_last_error()==5 and allow_elevation:
+            from .privileged_operations import request_operation
+            return request_operation('close-window',process.pid,process_token(process.pid))
         raise ValueError('O Windows recusou o pedido de fechamento. Feche pela janela do jogo.')
     return True

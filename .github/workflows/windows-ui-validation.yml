@@ -67,7 +67,7 @@ jobs:
           Remove-Item Env:QT_SCALE_FACTOR
       - name: Build desktop with bundled brand assets
         shell: pwsh
-        run: ./scripts/build.ps1 -Python (Get-Command python).Source
+        run: ./scripts/build.ps1 -Python (Get-Command python).Source -IsolatedTestBuild
       - name: Validate source and extracted executable
         shell: pwsh
         run: |

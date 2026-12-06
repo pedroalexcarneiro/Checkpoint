@@ -1,4 +1,4 @@
-"""Abre o app normalmente em Windows elevado e verifica sua janela nativa."""
+"""Verifica a janela Windows e, opcionalmente, seu token de usuário padrão."""
 from contextlib import closing
 import ctypes
 from ctypes import wintypes as w
@@ -13,7 +13,7 @@ import time
 _capture_app=None
 
 
-def native_startup(command,directory):
+def native_startup(command,directory,*,standard_user=False):
     global _capture_app
     if sys.platform!='win32':raise RuntimeError('Validação de HWND exige Windows real.')
     from checkpoint.elevation import WindowsElevationApi
@@ -31,7 +31,18 @@ def native_startup(command,directory):
     user.PostMessageW.argtypes=[w.HWND,w.UINT,w.WPARAM,w.LPARAM]
     user.SendMessageTimeoutW.argtypes=[w.HWND,w.UINT,w.WPARAM,w.LPARAM,w.UINT,w.UINT,ctypes.POINTER(ctypes.c_size_t)]
     user.SendMessageTimeoutW.restype=ctypes.c_ssize_t
-    process=subprocess.Popen([*command,'--data-dir',str(directory)],env={**os.environ,'QT_QPA_PLATFORM':'windows'},stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    from checkpoint.database import Database
+    from checkpoint.library import Library
+    source=directory.parent/(directory.name+'-copy-source')
+    source.mkdir(parents=True)
+    source_db=Database(source/'checkpoint.sqlite');Library(source_db).save_game({'title':'Fixture de cópia isolada'});source_db.close()
+    source_hash=__import__('hashlib').sha256((source/'checkpoint.sqlite').read_bytes()).hexdigest()
+    launch=[*command,'--data-dir',str(directory),'--isolated-test','--copy-data-from',str(source)]
+    environment={**os.environ,'QT_QPA_PLATFORM':'windows'}
+    if standard_user:
+        from windows_standard_user import start_standard_user
+        process=start_standard_user(launch,cwd=Path.cwd(),env=environment)
+    else:process=subprocess.Popen(launch,env=environment,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     result=None
     try:
         handle=None;deadline=time.monotonic()+25;seen=set()
@@ -43,12 +54,16 @@ def native_startup(command,directory):
                 if pid.value==process.pid and user.IsWindowVisible(hwnd):
                     title=ctypes.create_unicode_buffer(512);user.GetWindowTextW(hwnd,title,len(title))
                     seen.add(title.value)
-                    if title.value=='Checkpoint':found.append(hwnd)
+                    if title.value in ('Checkpoint','Checkpoint — Teste isolado'):found.append(hwnd)
                 return True
             user.EnumWindows(visit,0)
             if found:handle=found[0];break
             time.sleep(.05)
         if handle is None:raise RuntimeError('Inicialização normal não apresentou a janela Checkpoint; exit='+str(process.poll())+'; janelas='+repr(sorted(seen)))
+        from windows_standard_user import security_state
+        security=security_state(process.pid)
+        if standard_user and (security['elevated'] or security['administrator_member'] or security['integrity_rid']>8192):
+            raise RuntimeError('A interface de teste não está em um token padrão de integridade média.')
         response=ctypes.c_size_t()
         if not user.SendMessageTimeoutW(handle,0,0,0,2,5000,ctypes.byref(response)):
             raise RuntimeError('A janela inicial não responde às mensagens do Windows.')
@@ -68,7 +83,8 @@ def native_startup(command,directory):
         if process.returncode!=0:raise RuntimeError('Encerramento normal falhou: '+repr((process.returncode,stdout,stderr)))
         with closing(sqlite3.connect((directory/'checkpoint.sqlite').as_uri()+'?mode=ro',uri=True)) as sql:
             if sql.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise RuntimeError('SQLite inválido após abertura nativa.')
-        result={'backend':'windows','ordinary_startup':True,'already_elevated':True,'pid':process.pid,'hwnd':int(handle),'client_size':[rect.right,rect.bottom],'responsive':True,'screenshot':'native-startup.png','exit_code':process.returncode,'stdout':stdout.decode('utf-8',errors='replace'),'stderr':stderr.decode('utf-8',errors='replace')}
+        if __import__('hashlib').sha256((source/'checkpoint.sqlite').read_bytes()).hexdigest()!=source_hash:raise RuntimeError('A origem da cópia foi alterada.')
+        result={'security':security,'source_preserved':True,'standard_user_requested':standard_user,'backend':'windows','ordinary_startup':True,'already_elevated':security['elevated'],'pid':process.pid,'hwnd':int(handle),'client_size':[rect.right,rect.bottom],'responsive':True,'screenshot':'native-startup.png','exit_code':process.returncode,'stdout':stdout.decode('utf-8',errors='replace'),'stderr':stderr.decode('utf-8',errors='replace')}
         (directory/'native-startup.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         return result
     finally:

@@ -155,3 +155,12 @@ def prepare_data_directory(data_dir=None,*,local_root=None,vault_factory=None,mi
         if isinstance(error,MigrationError):raise
         raise MigrationError('Não foi possível migrar os dados. A nova biblioteca não foi aberta.',legacy) from None
     finally:guard.unlock()
+
+
+def existing_data_directory():
+    """Localiza a origem sem criá-la, migrá-la nem tocar em seu cofre."""
+    root=Path(os.environ.get('LOCALAPPDATA',str(Path.home()/'.local/share')))
+    current=root/'Checkpoint';legacy=root/LEGACY_PRODUCT
+    if (current/DATABASE_NAME).is_file():return current
+    if (legacy/LEGACY_DATABASE).is_file():return legacy
+    return current

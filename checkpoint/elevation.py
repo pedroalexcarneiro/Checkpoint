@@ -51,6 +51,23 @@ class WindowsElevationApi:
         if info.hProcess:
             self.kernel.CloseHandle.argtypes=[w.HANDLE];self.kernel.CloseHandle(info.hProcess)
 
+    def start_operation(self,command,cwd):
+        from .privileged_operations import ElevatedProcess
+        c=self.ctypes
+        from ctypes import wintypes as w
+        class ExecuteInfo(c.Structure):
+            _fields_=[('cbSize',w.DWORD),('fMask',w.ULONG),('hwnd',w.HWND),('lpVerb',w.LPCWSTR),('lpFile',w.LPCWSTR),('lpParameters',w.LPCWSTR),('lpDirectory',w.LPCWSTR),('nShow',c.c_int),('hInstApp',w.HINSTANCE),('lpIDList',c.c_void_p),('lpClass',w.LPCWSTR),('hkeyClass',w.HKEY),('dwHotKey',w.DWORD),('hIconOrMonitor',w.HANDLE),('hProcess',w.HANDLE)]
+        self.shell.ShellExecuteExW.argtypes=[c.POINTER(ExecuteInfo)];self.shell.ShellExecuteExW.restype=w.BOOL
+        info=ExecuteInfo();info.cbSize=c.sizeof(info);info.fMask=0x40|0x100;info.lpVerb='runas'
+        info.lpFile=str(command[0]);info.lpParameters=subprocess.list2cmdline([str(v) for v in command[1:]])
+        info.lpDirectory=str(cwd);info.nShow=1
+        if not self.shell.ShellExecuteExW(c.byref(info)):
+            error=c.get_last_error()
+            if error==1223:raise ElevationCancelled()
+            raise c.WinError(error)
+        if not info.hProcess:raise ValueError('A operação não forneceu um processo acompanhável.')
+        return ElevatedProcess(info.hProcess,self.kernel,c)
+
 
 def elevate_startup(arguments,*,executable,cwd,local_root,owner_sid=None,api=None):
     """None continua; 0 encerra a instância que transferiu a inicialização."""

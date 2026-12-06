@@ -69,7 +69,12 @@ class WindowsCapture:
         from .background_capture import capture_window
         if process.poll() is not None or self.visible_owner(hwnd)!=process.pid:
             raise ValueError('A janela do jogo foi fechada ou minimizada.')
-        frame=capture_window(hwnd)
+        try:frame=capture_window(hwnd)
+        except ValueError as error:
+            from .privileged_operations import access_denied,request_operation
+            if not access_denied(error):raise
+            from .process_liveness import process_token
+            frame=request_operation('capture-window',process.pid,process_token(process.pid))
         if process.poll() is not None or self.visible_owner(hwnd)!=process.pid:
             raise ValueError('A janela do jogo foi fechada ou minimizada durante a captura.')
         return frame
