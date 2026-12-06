@@ -1,0 +1,36 @@
+{
+  "version": "0.1.43",
+  "source_commit": "cb22b4e077f298c7ca6fa0e0dcadd06d5cb3d6e0",
+  "workflow_run": 47686793627,
+  "linux": {
+    "passed": 942,
+    "seconds": 103.38
+  },
+  "windows": {
+    "tests": 942,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "package": {
+    "bytes": 95219095,
+    "sha256": "0901d47c79786fe4c63ce365d58eabffa1ae9cead12c1b05ed65a1dcdc671fb6",
+    "files": 1028,
+    "machine": "x64",
+    "manifest": "asInvoker",
+    "uiAccess": false,
+    "isolated_marker": true,
+    "crc": "ok"
+  },
+  "release_published": false,
+  "personal_data_accessed": false,
+  "actual_uac_consent_automated": false,
+  "temporary_delivery": {
+    "requested_lifetime_hours": 24,
+    "fresh_download_verified": true,
+    "http_status": 200,
+    "bytes": 95219095,
+    "sha256": "0901d47c79786fe4c63ce365d58eabffa1ae9cead12c1b05ed65a1dcdc671fb6",
+    "verified_at_utc": "2026-12-06T18:53:26+00:00"
+  }
+}

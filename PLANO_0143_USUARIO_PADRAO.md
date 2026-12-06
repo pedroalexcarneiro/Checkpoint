@@ -53,17 +53,32 @@ não adivinha a localização das mídias perdidas nem muda o design aprovado.
 
 ## Validação
 
-Linux: 942 testes aprovados em 102,14 s, zero falhas/erros/skips. A primeira
+Linux: 942 testes aprovados em 103,38 s, zero falhas/erros/skips. A primeira
 rodada teve 940 aprovações/1 falha por Python da venv ser symlink enquanto um
 teste exige caminho canônico. A venv local foi ajustada para binário copiado,
 sem alterar a asserção ou a lógica do produto; rodada final integral aprovada.
 
-Windows pendente neste commit. O empacotamento valida o manifesto PE real,
-smokes do pacote extraído e startup do fonte e do executável com token LUA
-restrito/IL médio. Verifica token do processo, HWND, resposta, captura,
-fechamento e preservação do hash da origem do snapshot. Não confundir host CI
-administrador com UI validada como padrão. Scripts de token são apenas de QA,
-não são usados para modificar o token do usuário ou o UAC em seu PC.
+Windows concluído em 47686793627, código cb22b4e077f298c7ca6fa0e0dcadd06d5cb3d6e0:
+942 testes, zero falhas/erros/skips. Manifesto PE real asInvoker/uiAccess false.
+Fonte e executável extraído aprovados com conta padrão temporária de QA:
+TokenElevation false, grupo Administradores false, integridade 8192 (média).
+HWND visível/responsivo, captura, fechamento com saída 0, SQLite íntegro e hash
+da origem preservado. Conta e acesso ao desktop são exclusivos do executor CI,
+com remoção da conta e restauração do desktop; não são distribuídos no app.
+
+Smokes do fonte e pacote: seis páginas, cadastro completo/ficha/auxiliar e
+atualizador. Ficha com backend windows: 24 etapas em 100% e 24 em 150%, sem
+erros e SQLite íntegro. O CI também registra abertura herdando seu administrador;
+essa execução é distinta e não foi usada como prova de usuário comum.
+O texto automático do artefato chamou o teste padrão de token LUA; o ensaio
+final usa uma conta comum real temporária. O rótulo foi corrigido para as
+próximas execuções, sem alterar o código do aplicativo ou o ZIP já validado.
+
+ZIP conferido após download: 95.219.095 bytes, 1.028 arquivos, CRC íntegro,
+PE Windows x64, QtMultimedia e marcador TEST-BUILD.json presentes, sem banco
+pessoal. SHA-256:
+`0901d47c79786fe4c63ce365d58eabffa1ae9cead12c1b05ed65a1dcdc671fb6`.
+Relatórios e resumo: [evidence/usuario-padrao-0143](evidence/usuario-padrao-0143/summary.json).
 
 Nenhuma homologação pessoal, consentimento UAC real ou jogo real é presumida
 pelos testes controlados. Resultados Windows, SHA-256 e link de teste devem ser
@@ -84,3 +99,11 @@ Diretórios já identificados como cópia também preservam o modo isolado quand
 passados por --data-dir. Uma verificação nativa de token padrão foi antecipada
 para antes da suíte Windows, permitindo falhar rápido se o ambiente de usuário
 padrão não conseguir apresentar a interface. A build continua sem lançamento.
+
+## Entrega temporária verificada
+
+Upload solicitado por 24 horas, sem release. Em 06/12/2026 às 15:53 de Brasília,
+um download novo sem sessão/cookies retornou HTTP 200 application/zip; tamanho
+e SHA-256 iguais ao ZIP Windows validado. O endereço temporário não é registrado
+no repositório para evitar reutilizar links expirados. Recibo sem URL no resumo
+de evidências; arquivo local de entrega fora do repositório.

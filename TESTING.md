@@ -1,5 +1,28 @@
 # Validação do Checkpoint
 
+## Build de teste 0.1.43 — 06/12/2026
+
+**Entrega atual: 0.1.43 isolada**, código `cb22b4e077f298c7ca6fa0e0dcadd06d5cb3d6e0`.
+Interface asInvoker, sem UAC no startup; elevação limitada à operação recusada
+pelo Windows. Primeira abertura prepara Dados-teste e cofre separado, sem
+substituir instalação ou dados originais. Reaberturas reutilizam o snapshot.
+
+942 testes Linux (103,38 s) e 942 Windows passaram, zero falhas/erros/skips.
+Fonte e executável extraído abriram com conta Windows padrão temporária,
+sem elevação/sem grupo Administradores, IL 8192, HWND responsivo e saída 0.
+Hash da origem preservado. Ficha nativa: 24 etapas em 100% e 24 em 150%.
+[Workflow aprovado](https://github.com/pedroalexcarneiro/Checkpoint/actions/runs/47686793627).
+ZIP 95.219.095 bytes, SHA-256
+`0901d47c79786fe4c63ce365d58eabffa1ae9cead12c1b05ed65a1dcdc671fb6`.
+CRC, manifesto PE e marcador isolado conferidos no arquivo baixado.
+
+Sem release/tag/main; última publicação continua 0.1.40. Consentimento UAC real,
+jogos/contas e dados pessoais não foram homologados. A cópia real será preparada
+localmente no PC do dono; executáveis externos podem usar seus próprios saves.
+[Plano e limites](PLANO_0143_USUARIO_PADRAO.md),
+[evidências](evidence/usuario-padrao-0143/summary.json).
+
+
 ## Estabilidade 0.1.39 — rodada local 21/11/2026
 
 52 testes direcionados de Memórias/atualização/grade passaram. Medição isolada

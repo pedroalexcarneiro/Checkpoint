@@ -1,5 +1,19 @@
 # Arquitetura
 
+## Teste isolado 0.1.43
+
+O startup permanece no usuário que abriu o app (manifesto asInvoker). Launcher
+tenta Popen normal e só o erro Windows 740 pode elevar o executável solicitado.
+close-window/capture-window usam auxiliar de ações fixas após acesso negado,
+validando PID + criação; o auxiliar não abre SQL, cofre ou interface.
+
+TEST-BUILD.json ativa snapshot por test_copy: backup SQLite de origem somente
+leitura, arquivos associados copiados, caminhos remapeados e staging atômico.
+Dados-teste e o serviço de cofre Checkpoint-Test-<hash> são independentes.
+Não há migração das credenciais originais. Os executáveis externos dos jogos
+continuam apontando suas instalações e podem usar seus próprios saves.
+
+
 ## Revisão 0.1.42
 
 CurrentPageTabs mede o layout ativo com guarda de reentrada compartilhada por

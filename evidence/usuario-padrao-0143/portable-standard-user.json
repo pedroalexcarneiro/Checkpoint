@@ -1,0 +1,23 @@
+{
+  "security": {
+    "elevated": false,
+    "administrator_member": false,
+    "integrity_rid": 8192
+  },
+  "source_preserved": true,
+  "standard_user_requested": true,
+  "backend": "windows",
+  "ordinary_startup": true,
+  "already_elevated": false,
+  "pid": 1164,
+  "hwnd": 3539444,
+  "client_size": [
+    1028,
+    740
+  ],
+  "responsive": true,
+  "screenshot": "native-startup.png",
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": ""
+}

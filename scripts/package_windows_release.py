@@ -132,7 +132,7 @@ def main():
         'CheckpointUpdater.exe --check: saída 0.',
         'Inicialização normal nativa Windows do fonte e do executável extraído: HWND visível, resposta, captura, fechamento e SQLite verificados; executor já elevado, sem automatizar consentimento UAC.',
         f'ZIP SHA-256: {digest}',
-        'Interface do fonte e ZIP também iniciada com token restrito LUA/IL médio, sem administrador; snapshot de origem preservado.',
+        'Interface do fonte e ZIP também iniciada em conta Windows padrão temporária, IL médio, sem administrador; snapshot de origem preservado.',
         'Steam autenticada e homologação Windows 10/11 pessoal não estão cobertas.',
     ]
     (output / f'Checkpoint-{__version__}-validation.txt').write_text('\n'.join(evidence) + '\n', encoding='utf-8')

@@ -1,5 +1,15 @@
 # Próximos passos
 
+## Teste separado 0.1.43 — 06/12/2026
+
+Build isolada com UI asInvoker e elevação pontual entregue para avaliação,
+sem release/tag/main. Snapshot, cofre separado e abertura nativa como conta
+padrão validados com fixtures; 942 testes Linux e Windows aprovados. Permanecem
+homologação pessoal, consentimento UAC e jogos/integrações reais. Esta rodada
+não conclui a revisão global de design nem recupera mídias já ausentes.
+Detalhes em PLANO_0143_USUARIO_PADRAO.md.
+
+
 ## 0.1.42 — avaliação do pacote de teste
 
 Cálculo das abas corrigido após log; revisão de composição/cadastro, pesquisa
